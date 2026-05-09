@@ -31,3 +31,24 @@ Stage Summary:
 - Turbopack disabled, using webpack for Termux compatibility
 - All API routes working with Mongoose
 - No Prisma/Supabase remnants in codebase
+
+---
+Task ID: 2
+Agent: Main
+Task: Apply MongoDB official docs fixes and finalize project for user download
+
+Work Log:
+- Updated next.config.ts: added experimental.esmExternals: "loose" and webpack topLevelAwait: true per MongoDB docs
+- Fixed next.config.ts: removed duplicate serverComponentsExternalPackages from experimental (moved to serverExternalPackages already at top level)
+- Removed deprecated middleware.ts (Next.js 16 deprecates middleware in favor of proxy; our middleware was just a pass-through)
+- Updated .env.local with proper MONGODB_URI template
+- Updated src/app/api/health/route.ts with cleaner MongoDB ping pattern
+- Updated src/app/api/route.ts with UpinPay project info
+- Verified lint: 0 errors
+- Verified dev server: Next.js 16.1.3 (webpack) compiles and serves pages with HTTP 200
+- Confirmed no Prisma/Supabase remnants in any source files
+
+Stage Summary:
+- All MongoDB compatibility fixes applied per official docs
+- Dev server running cleanly with webpack (no Turbopack)
+- Project ready for user download/deployment
