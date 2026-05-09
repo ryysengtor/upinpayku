@@ -29,6 +29,7 @@ import {
   Home,
   History,
   HelpCircle,
+  MoreVertical,
 } from "lucide-react";
 
 /* ============================================================
@@ -192,10 +193,13 @@ function SkeletonCard() {
 }
 
 /* ============================================================
-   HEADER — SIMPLIFIED WITH LOGO
+   HEADER — WITH 3-DOT MENU (TOP NAVIGATION ONLY)
    ============================================================ */
 
 function Header() {
+  const { view, setView } = useUpinPayStore();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-40 glass border-b-[3px] border-[#111]">
       <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
@@ -210,65 +214,55 @@ function Header() {
             <p className="text-[10px] font-poppins text-gray-500 leading-tight">QRIS Payment Gateway</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 neo-card-sm bg-[#4CAF50]/10 px-2.5 py-1.5">
-          <Shield className="w-3.5 h-3.5 text-[#4CAF50]" />
-          <span className="text-[10px] font-bold text-[#4CAF50]">Aman</span>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 neo-card-sm bg-[#4CAF50]/10 px-2.5 py-1.5">
+            <Shield className="w-3.5 h-3.5 text-[#4CAF50]" />
+            <span className="text-[10px] font-bold text-[#4CAF50]">Aman</span>
+          </div>
+          {/* 3-dot menu button */}
+          <div className="relative">
+            <button onClick={() => setMenuOpen(!menuOpen)}
+              className="w-9 h-9 rounded-lg border-2 border-[#111] bg-white flex items-center justify-center shadow-[2px_2px_0px_#111] hover:bg-[#FFD93D]/20 transition-colors"
+              aria-label="Menu" aria-expanded={menuOpen}
+            >
+              <MoreVertical className="w-4 h-4 text-[#111]" />
+            </button>
+            {/* Dropdown menu */}
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 top-full mt-2 w-48 neo-card bg-white p-1.5 z-50"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <button onClick={() => setView("form")}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${view === "form" ? "bg-[#FFD93D]/30 text-[#111]" : "text-[#111] hover:bg-[#FFF6E9]"}`}
+                  >
+                    <Home className="w-4 h-4" />
+                    <span className="font-baloo">Home</span>
+                  </button>
+                  <button onClick={() => setView("check")}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${view === "check" ? "bg-[#FFD93D]/30 text-[#111]" : "text-[#111] hover:bg-[#FFF6E9]"}`}
+                  >
+                    <Search className="w-4 h-4" />
+                    <span className="font-baloo">Cek Transaksi</span>
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
+      {/* Click outside to close menu */}
+      {menuOpen && <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />}
     </header>
   );
 }
 
-/* ============================================================
-   BOTTOM NAVIGATION BAR — RESPONSIVE (HOME + CEK TRANSAKSI)
-   ============================================================ */
-
-function BottomNav() {
-  const { view, setView } = useUpinPayStore();
-
-  const tabs = [
-    { id: "home", label: "HOME", icon: Home, action: () => setView("form"), active: view === "form" },
-    { id: "cek", label: "Cek Transaksi", icon: Search, action: () => setView("check"), active: view === "check" },
-  ];
-
-  return (
-    <nav className="bottom-nav-container">
-      {/* UpinPay branding strip */}
-      <div className="flex items-center justify-center py-0.5 bg-[#111111]">
-        <div className="flex items-center gap-1.5">
-          <img src="/upinpay-logo.png" alt="" className="w-4 h-4 object-contain"
-            onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
-          />
-          <span className="font-baloo text-[8px] sm:text-[9px] font-bold text-[#FFD93D]/60 tracking-wider uppercase">UpinPay</span>
-        </div>
-      </div>
-
-      {/* Navigation tabs — only 2 items */}
-      <div className="bottom-nav-tabs-simple">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = tab.active;
-
-          return (
-            <button key={tab.id} onClick={tab.action}
-              className={`bottom-nav-tab-simple ${isActive ? "bottom-nav-tab-simple-active" : ""}`}
-              aria-label={tab.label}
-              aria-current={isActive ? "page" : undefined}
-            >
-              <div className={`bottom-nav-icon-wrap-simple ${isActive ? "bottom-nav-icon-active" : ""}`}>
-                <Icon className="w-5 h-5 sm:w-6 sm:h-6 transition-colors" />
-              </div>
-              <span className="font-baloo text-[10px] sm:text-xs font-bold mt-0.5 transition-colors leading-none">
-                {tab.label}
-              </span>
-              {isActive && <div className="bottom-nav-active-dot" />}
-            </button>
-          );
-        })}
-      </div>
-    </nav>
-  );
-}
+/* BottomNav removed — navigation is now in the Header 3-dot menu only */
 
 /* ============================================================
    HERO — ANIMATED BANNER WITH MOVING UPIN & IPIN
@@ -568,16 +562,23 @@ function PaymentForm() {
         {errors.amount && <p className="text-red-500 text-[10px] font-poppins mt-1">{errors.amount}</p>}
       </div>
 
-      {/* Pay Button */}
-      <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleGeneratePayment} disabled={isLoading}
-        className="w-full neo-btn bg-gradient-to-r from-[#4CAF50] to-emerald-500 text-white py-4 font-baloo text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-        {isLoading ? (
-          <><Loader2 className="w-5 h-5 animate-spin" /> Memproses...</>
-        ) : (
-          <><QrCode className="w-5 h-5" /> Bayar QRIS — {formatCurrency(customAmount ? parseInt(customAmount) || 0 : amount)}</>
-        )}
-      </motion.button>
+      {/* QRIS Payment Button with CORIS|UpinPay Logo */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleGeneratePayment} disabled={isLoading}
+          className="w-full neo-btn bg-gradient-to-r from-[#4CAF50] to-emerald-500 text-white py-3 font-baloo text-lg font-bold flex flex-col items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          {isLoading ? (
+            <><Loader2 className="w-5 h-5 animate-spin" /> <span className="font-poppins text-sm">Memproses...</span></>
+          ) : (
+            <>
+              <img src="/qris-pay-button.png" alt="CORIS | UpinPay" className="h-7 sm:h-8 object-contain mix-blend-screen"
+                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+              />
+              <span className="font-baloo text-base sm:text-lg">Pembayaran QRIS — {formatCurrency(customAmount ? parseInt(customAmount) || 0 : amount)}</span>
+            </>
+          )}
+        </motion.button>
+      </motion.div>
     </motion.section>
   );
 }
@@ -1200,8 +1201,9 @@ function ErrorBanner() {
 
 export default function UpinPayPage() {
   const { view } = useUpinPayStore();
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF6E9] pb-20">
+    <div className="min-h-screen flex flex-col bg-[#FFF6E9]">
       <Header />
       {(view === "form" || view === "check") && <Hero />}
       <ErrorBanner />
@@ -1235,7 +1237,9 @@ export default function UpinPayPage() {
         </AnimatePresence>
       </main>
       {/* Bottom Navigation — Always visible */}
-      <BottomNav />
+      <footer className="mt-auto py-3 text-center">
+        <p className="font-baloo text-[10px] text-[#111]/40">Powered by UpinPay</p>
+      </footer>
     </div>
   );
 }
