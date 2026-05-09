@@ -14,11 +14,27 @@ Work Log:
 - Simplified `src/lib/db.ts` — removed custom datasources override (Prisma schema now handles it)
 - Verified project compiles cleanly with `bun run lint` (no errors)
 - Dev server runs successfully on port 3000
-- Note: `prisma db push` could not be executed from sandbox (network restriction) — user needs to run it locally
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Fix Supabase pooler connection string with correct region
+
+Work Log:
+- User provided correct pooler details: host=aws-1-ap-northeast-1.pooler.supabase.com, port=6543
+- Updated `.env.local` DATABASE_URL to pooler URL (aws-1-ap-northeast-1) with pgbouncer=true
+- Added DIRECT_URL env variable for direct connection (migrations)
+- Updated `.env` with both DATABASE_URL (pooler) and DIRECT_URL (direct)
+- Updated `prisma/schema.prisma` — url uses pooler (runtime), directUrl uses direct connection (migrations)
+- Regenerated Prisma client successfully
+- Lint check passed with no errors
+- Attempted `prisma db push` but sandbox can't reach Supabase (network restriction)
+- Dev server running successfully
 
 Stage Summary:
-- Supabase SDK integration complete: client, server, and middleware helpers created
-- Prisma schema configured for Supabase PostgreSQL with directUrl
-- Environment variables configured in `.env.local`
-- User needs to run `npx prisma db push` from their local machine (Termux/Vercel) to create the Transaction table in Supabase
-- Next.js 16 shows deprecation warning for middleware.ts (replaced by proxy.ts convention in future) but it still works
+- Pooler URL fixed: aws-1-ap-northeast-1 (was incorrectly aws-0-ap-southeast-1)
+- Prisma configured optimally: url=pooler (runtime/serverless), directUrl=direct (migrations)
+- Full connection strings:
+  - Pooler: postgresql://postgres.tbsdtloqjhkgjptygsad:Upinpay980%40@aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=20
+  - Direct: postgresql://postgres:Upinpay980%40@db.tbsdtloqjhkgjptygsad.supabase.co:5432/postgres
+- User still needs to run `npx prisma db push` from their local machine
