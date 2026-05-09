@@ -1,0 +1,292 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-geist-mono);
+  --font-baloo: var(--font-baloo);
+  --font-poppins: var(--font-poppins);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* UpinPay Custom Colors */
+  --color-upin-yellow: #FFD93D;
+  --color-upin-cream: #FFF6E9;
+  --color-upin-green: #4CAF50;
+  --color-upin-black: #111111;
+  --color-upin-white: #FFFFFF;
+  --color-upin-blue: #3B82F6;
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #FFF6E9;
+  --foreground: #111111;
+  --card: #FFFFFF;
+  --card-foreground: #111111;
+  --popover: #FFFFFF;
+  --popover-foreground: #111111;
+  --primary: #FFD93D;
+  --primary-foreground: #111111;
+  --secondary: #FFF6E9;
+  --secondary-foreground: #111111;
+  --muted: #FFF6E9;
+  --muted-foreground: #666666;
+  --accent: #4CAF50;
+  --accent-foreground: #FFFFFF;
+  --destructive: #EF4444;
+  --border: #111111;
+  --input: #E5E7EB;
+  --ring: #FFD93D;
+  --chart-1: #FFD93D;
+  --chart-2: #4CAF50;
+  --chart-3: #3B82F6;
+  --chart-4: #F97316;
+  --chart-5: #8B5CF6;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-jakarta), sans-serif;
+  }
+}
+
+/* Custom UpinPay Styles */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.3), 0 0 10px rgba(76, 175, 80, 0.2); }
+  50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.6), 0 0 40px rgba(76, 175, 80, 0.3); }
+}
+
+@keyframes bounce-in {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes slide-up {
+  0% { transform: translateY(30px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 217, 61, 0.3), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+.animate-bounce-in {
+  animation: bounce-in 0.6s ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.animate-wiggle {
+  animation: wiggle 1s ease-in-out infinite;
+}
+
+/* Neo Brutalism Card */
+.neo-card {
+  border: 3px solid #111111;
+  border-radius: 1rem;
+  box-shadow: 4px 4px 0px #111111;
+  transition: all 0.2s ease;
+}
+
+.neo-card:hover {
+  box-shadow: 6px 6px 0px #111111;
+  transform: translate(-1px, -1px);
+}
+
+.neo-card-sm {
+  border: 2px solid #111111;
+  border-radius: 0.75rem;
+  box-shadow: 2px 2px 0px #111111;
+  transition: all 0.2s ease;
+}
+
+.neo-card-sm:hover {
+  box-shadow: 3px 3px 0px #111111;
+  transform: translate(-0.5px, -0.5px);
+}
+
+/* Neo Brutalism Button */
+.neo-btn {
+  border: 3px solid #111111;
+  border-radius: 0.75rem;
+  box-shadow: 3px 3px 0px #111111;
+  transition: all 0.15s ease;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.neo-btn:hover {
+  box-shadow: 1px 1px 0px #111111;
+  transform: translate(2px, 2px);
+}
+
+.neo-btn:active {
+  box-shadow: 0px 0px 0px #111111;
+  transform: translate(3px, 3px);
+}
+
+/* Glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #FFF6E9;
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #FFD93D;
+  border-radius: 3px;
+  border: 1px solid #111111;
+}
+
+/* QR Shimmer Loading */
+.qr-shimmer {
+  background: linear-gradient(90deg, #FFF6E9 25%, #FFD93D33 50%, #FFF6E9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Font classes */
+.font-baloo {
+  font-family: var(--font-baloo), cursive;
+}
+
+.font-poppins {
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.font-jakarta {
+  font-family: var(--font-jakarta), sans-serif;
+}
+
+/* Confetti piece */
+.confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  z-index: 9999;
+  animation: confetti-fall linear forwards;
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #4CAF50, #FFD93D);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Status badge animations */
+.badge-pending {
+  background: #FFD93D;
+  color: #111111;
+  border: 2px solid #111111;
+  animation: wiggle 2s ease-in-out infinite;
+}
+
+.badge-success {
+  background: #4CAF50;
+  color: #FFFFFF;
+  border: 2px solid #111111;
+  animation: glow 2s ease-in-out infinite;
+}
+
+.badge-expired {
+  background: #EF4444;
+  color: #FFFFFF;
+  border: 2px solid #111111;
+}
