@@ -144,3 +144,55 @@ Stage Summary:
 - iOS safe area insets properly handled
 - Touch-friendly with proper min-width/min-height targets (48px/44px)
 - Functional "Cek" tab replaces non-functional "Riwayat" tab
+
+---
+Task ID: 6
+Agent: Main Agent
+Task: Update banner with animated GIF-style Upin & Ipin + simplify navigation to HOME + Cek Transaksi
+
+Work Log:
+- Analyzed uploaded banner image (file_000000008b68720886de0baadcfb2b12.png) using VLM
+  - Banner shows UpinPay ad with two twins, yellow background, house/palm tree, feature icons
+  - Text: "UpinPay", "Bayar Apa-Apa, Senang Je!", "Pembayaran cepat, aman, dan otomatis"
+- Copied uploaded banner to /public/upinpay-banner.png
+- Generated 4 AI character sprite images for animation:
+  - /public/upin-wave-sprite.png (Upin waving, yellow U shirt)
+  - /public/ipin-point-sprite.png (Ipin pointing, blue i shirt)
+  - /public/upin-celebrate-sprite.png (Upin celebrating with arms raised)
+  - /public/ipin-celebrate-sprite.png (Ipin celebrating with arms raised)
+- Completely redesigned Hero banner component:
+  - Uses uploaded banner as background image (w-52 sm:h-64 md:h-72)
+  - Animated Upin sprite on left side with bouncing + rotating animation
+  - Animated Ipin sprite on right side with alternate bouncing + rotating
+  - Speech bubbles "Hai! 👋" and "Bayar Sini! 💰" with scale pulse
+  - Floating UpinPay logo badge repositioned to top-right
+  - Tagline overlay at bottom with gradient
+- Updated Payment Form greeting card:
+  - Replaced static jpeg with animated Upin (wave) + Ipin (point) sprites
+  - Both characters bounce with different timing for natural feel
+- Updated QRIS Sampul:
+  - Replaced static character photos with animated sprites (bounce + different timing)
+  - Updated background from upinipin-real.jpeg to upinpay-banner.png
+- Updated Success Page:
+  - Replaced single static photo with dual celebrating sprites (Upin + Ipin)
+  - Each character bounces independently with offset timing
+  - Neo-brutalism drop-shadow styling
+- Updated Expired Page:
+  - Replaced single static photo with dual sprites
+  - Characters shown with grayscale-[30%] filter for sad effect
+  - Gentle slow bounce animation
+- Simplified Bottom Navigation:
+  - Removed 5-tab layout, now only 2 tabs: HOME + Cek Transaksi
+  - Larger touch targets (min-width 120px, min-height 52px)
+  - Cleaner, more spacious layout with icon + label + active dot
+  - UpinPay branding strip with larger logo
+  - Full responsive CSS for small phones, tablets, and landscape
+- Updated globals.css with new .bottom-nav-tabs-simple classes
+- All lint checks passing
+- Dev server compiling successfully
+
+Stage Summary:
+- Banner now uses uploaded image with animated Upin & Ipin characters that bounce/wave
+- 4 AI-generated sprite images created for different expressions (wave, point, celebrate)
+- Bottom navigation simplified to just HOME + Cek Transaksi (responsive)
+- All character animations use Framer Motion with spring physics for natural movement
