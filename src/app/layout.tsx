@@ -26,6 +26,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
+  themeColor: "#FFD93D",
 };
 
 export const metadata: Metadata = {
@@ -42,6 +43,18 @@ export const metadata: Metadata = {
   ],
   icons: {
     icon: "/logo.svg",
+  },
+  openGraph: {
+    title: "UpinPay - Bayar Apa-Apa, Senang Je!",
+    description:
+      "Payment gateway terpercaya dengan QRIS. Bayar mudah, cepat, dan aman!",
+    type: "website",
+    locale: "id_ID",
+    siteName: "UpinPay",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 

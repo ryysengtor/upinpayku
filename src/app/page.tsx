@@ -979,7 +979,7 @@ function SuccessPage() {
             className="w-full neo-btn bg-gradient-to-r from-[#4CAF50] to-emerald-500 text-white py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2">
             <QrCode className="w-5 h-5" /> Bayar Lagi
           </motion.button>
-          <motion.a href="https://wa.me/6283856801224" target="_blank" rel="noopener noreferrer"
+          <motion.a href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "6283856801224"}`} target="_blank" rel="noopener noreferrer"
             whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
             className="w-full neo-btn bg-gradient-to-r from-green-500 to-green-600 text-white py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2 no-underline">
             <MessageCircle className="w-5 h-5" /> Chat Admin WA
@@ -1048,7 +1048,7 @@ function ExpiredPage() {
           className="w-full neo-btn bg-gradient-to-r from-[#FFD93D] to-amber-400 text-[#111] py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2">
           <RefreshCw className="w-5 h-5" /> Coba Lagi
         </motion.button>
-        <motion.a href="https://wa.me/6283856801224" target="_blank" rel="noopener noreferrer"
+        <motion.a href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "6283856801224"}`} target="_blank" rel="noopener noreferrer"
           whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
           className="w-full neo-btn bg-gradient-to-r from-green-500 to-green-600 text-white py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2 no-underline">
           <MessageCircle className="w-5 h-5" /> Chat Admin
