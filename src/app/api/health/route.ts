@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import connectDB from "@/lib/mongodb";
+import { mongoose } from "@/lib/mongodb";
 
 export async function GET() {
   const health = {
@@ -9,18 +10,21 @@ export async function GET() {
     errors: [] as string[],
   };
 
-  // Test database connection
+  // Test MongoDB connection
   try {
-    await db.$queryRaw`SELECT 1 as test`;
+    await connectDB();
+    // Simple ping command
+    const adminDb = mongoose.connection.db.admin();
+    await adminDb.ping();
     health.database = "connected";
     health.status = "ok";
-    console.log("✅ Database health check: CONNECTED");
+    console.log("✅ MongoDB health check: CONNECTED");
   } catch (dbError) {
     health.database = "disconnected";
     health.status = "error";
     const errorMsg = dbError instanceof Error ? dbError.message : "Unknown database error";
-    health.errors.push(`Database: ${errorMsg}`);
-    console.error("❌ Database health check FAILED:", errorMsg);
+    health.errors.push(`MongoDB: ${errorMsg}`);
+    console.error("❌ MongoDB health check FAILED:", errorMsg);
   }
 
   const statusCode = health.status === "ok" ? 200 : 503;

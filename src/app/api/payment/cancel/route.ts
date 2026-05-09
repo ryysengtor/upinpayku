@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import connectDB from "@/lib/mongodb";
+import Transaction from "@/models/Transaction";
 
 const CASHIFY_BASE_URL = process.env.CASHIFY_BASE_URL || "https://cashify.my.id";
 const CASHIFY_LICENSE_KEY = process.env.CASHIFY_LICENSE_KEY || "";
@@ -45,17 +46,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Update transaction status in database
+    // Update transaction status in MongoDB
     try {
-      await db.transaction.updateMany({
-        where: { transactionId },
-        data: {
-          status: "cancel",
-          updatedAt: new Date(),
-        },
-      });
+      await connectDB();
+      await Transaction.updateOne(
+        { transactionId },
+        { $set: { status: "cancel" } }
+      );
+      console.log("✅ Transaction cancelled in MongoDB:", transactionId);
     } catch (dbError) {
-      console.error("Failed to update transaction in database:", dbError);
+      console.error("❌ Failed to update transaction in MongoDB:", dbError);
     }
 
     return NextResponse.json(data);

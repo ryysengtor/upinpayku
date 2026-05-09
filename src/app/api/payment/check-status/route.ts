@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import connectDB from "@/lib/mongodb";
+import Transaction from "@/models/Transaction";
 
 const CASHIFY_BASE_URL = process.env.CASHIFY_BASE_URL || "https://cashify.my.id";
 const CASHIFY_LICENSE_KEY = process.env.CASHIFY_LICENSE_KEY || "";
@@ -45,13 +46,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Update transaction status in database
+    // Update transaction status in MongoDB
     const apiStatus = data.data?.status;
     if (apiStatus) {
       try {
+        await connectDB();
         const updateData: Record<string, unknown> = {
           status: apiStatus,
-          updatedAt: new Date(),
         };
 
         // If paid, record the paid time
@@ -59,13 +60,18 @@ export async function POST(request: NextRequest) {
           updateData.paidAt = new Date();
         }
 
-        await db.transaction.updateMany({
-          where: { transactionId },
-          data: updateData,
-        });
-        console.log("✅ Transaction status updated in database:", transactionId, "->", apiStatus);
+        const result = await Transaction.updateOne(
+          { transactionId },
+          { $set: updateData }
+        );
+
+        if (result.modifiedCount > 0) {
+          console.log("✅ Transaction status updated in MongoDB:", transactionId, "->", apiStatus);
+        } else {
+          console.log("ℹ️ No transaction found to update:", transactionId);
+        }
       } catch (dbError) {
-        console.error("❌ Failed to update transaction in database:", dbError);
+        console.error("❌ Failed to update transaction in MongoDB:", dbError);
         // Don't fail the request — Cashify API data is still valid
       }
     }

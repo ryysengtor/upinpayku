@@ -2,14 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Use webpack (not Turbopack) for Termux compatibility
+  // Turbopack can cause issues on Android/Termux
   images: {
     formats: ["image/avif", "image/webp"],
   },
   /* Server external packages — native Node.js modules that need special handling.
+     mongoose is the database driver (MongoDB Atlas).
      sharp is optional (used by Next.js image optimization).
-     @napi-rs/canvas is optional (used only for Telegram invoice images).
-     Both are in optionalDependencies and may not be installed on all platforms. */
-  serverExternalPackages: ["sharp", "@napi-rs/canvas"],
+     @napi-rs/canvas is optional (used only for Telegram invoice images). */
+  serverExternalPackages: ["mongoose", "sharp", "@napi-rs/canvas"],
   /* Headers for security */
   async headers() {
     return [

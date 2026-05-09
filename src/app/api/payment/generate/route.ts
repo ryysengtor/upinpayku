@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import connectDB from "@/lib/mongodb";
+import Transaction from "@/models/Transaction";
 
 const CASHIFY_BASE_URL = process.env.CASHIFY_BASE_URL || "https://cashify.my.id";
 const CASHIFY_LICENSE_KEY = process.env.CASHIFY_LICENSE_KEY || "";
@@ -67,33 +68,31 @@ export async function POST(request: NextRequest) {
       data.data.expiredAt = expiredAt.toISOString();
     }
 
-    // Save transaction to Supabase database
+    // Save transaction to MongoDB Atlas
     let dbSaved = false;
     try {
-      await db.transaction.create({
-        data: {
-          transactionId: data.data?.transactionId || `TXN-${Date.now()}`,
-          customerName: customerName || "Anonim",
-          customerPhone: customerPhone || "",
-          amount: data.data?.originalAmount || amount,
-          totalAmount: data.data?.totalAmount || amount,
-          uniqueNominal: data.data?.uniqueNominal || 0,
-          adminFee: data.data?.adminFee || 0,
-          qrString: data.data?.qr_string || "",
-          status: "pending",
-          paymentMethod: "QRIS V1",
-          expiredAt: expiredAt,
-        },
+      await connectDB();
+      await Transaction.create({
+        transactionId: data.data?.transactionId || `TXN-${Date.now()}`,
+        customerName: customerName || "Anonim",
+        customerPhone: customerPhone || "",
+        amount: data.data?.originalAmount || amount,
+        totalAmount: data.data?.totalAmount || amount,
+        uniqueNominal: data.data?.uniqueNominal || 0,
+        adminFee: data.data?.adminFee || 0,
+        qrString: data.data?.qr_string || "",
+        status: "pending",
+        paymentMethod: "QRIS V1",
+        expiredAt: expiredAt,
       });
       dbSaved = true;
-      console.log("✅ Transaction saved to database:", data.data?.transactionId);
+      console.log("✅ Transaction saved to MongoDB:", data.data?.transactionId);
     } catch (dbError) {
-      console.error("❌ Failed to save transaction to database:", dbError);
-      // Still return the payment data — payment was already generated via Cashify
-      // The front-end can still work with Cashify data directly
+      console.error("❌ Failed to save transaction to MongoDB:", dbError);
+      // Still return payment data — payment was already generated via Cashify
     }
 
-    // Include database save status in response so front-end knows
+    // Include database save status in response
     if (data.data) {
       data.data.dbSaved = dbSaved;
     }
