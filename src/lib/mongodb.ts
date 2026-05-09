@@ -5,12 +5,6 @@
 
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI || "";
-
-if (!MONGODB_URI) {
-  throw new Error("⚠️ MONGODB_URI is not defined in environment variables");
-}
-
 // Extend globalThis for connection caching
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -32,6 +26,16 @@ async function connectDB(): Promise<typeof mongoose> {
   // If already connected, return cached connection
   if (cached.conn) {
     return cached.conn;
+  }
+
+  // Check MONGODB_URI only when actually connecting (NOT at import/build time)
+  const MONGODB_URI = process.env.MONGODB_URI;
+  if (!MONGODB_URI) {
+    throw new Error(
+      "⚠️ MONGODB_URI is not defined in environment variables. " +
+      "Please add it in Vercel Dashboard > Settings > Environment Variables, " +
+      "or in your .env.local file for local development."
+    );
   }
 
   // If no connection promise, create one

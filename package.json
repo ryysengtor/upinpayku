@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "eslint .",
-    "setup:termux": "echo '📦 Installing dependencies for Termux (Android)...' && npm install --no-optional && npm install lightningcss-android-arm64 && echo '✅ Setup complete! Run: npm run dev'"
+    "setup:termux": "echo '📦 Installing dependencies for Termux (Android)...' && npm install --no-optional && npm install lightningcss-android-arm64 && echo '✅ Setup complete! Run: npm run dev'",
+    "postinstall": "echo '✅ Dependencies installed successfully'"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.11",
@@ -55,8 +56,7 @@
   },
   "optionalDependencies": {
     "@napi-rs/canvas": "^1.0.0",
-    "sharp": "^0.34.3",
-    "lightningcss-android-arm64": "^1.32.0"
+    "sharp": "^0.34.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
