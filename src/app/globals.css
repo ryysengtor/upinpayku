@@ -805,3 +805,42 @@
   right: -8px;
   bottom: 1px;
 }
+
+/* ============================================================
+   LOADING SCREEN — Upin & Ipin Running in Place
+   ============================================================ */
+
+/* Loading runner - characters run in place (not across screen) */
+.loading-runner-upin,
+.loading-runner-ipin {
+  position: relative;
+  display: inline-block;
+  transform: scale(2);
+}
+
+.loading-runner-upin {
+  animation: run-bounce 0.3s ease-in-out infinite;
+}
+
+.loading-runner-ipin {
+  animation: run-bounce 0.3s ease-in-out infinite;
+  animation-delay: 0.15s;
+}
+
+/* Loading dots animation */
+@keyframes loading-dots {
+  0%, 20% { content: '.'; }
+  40% { content: '..'; }
+  60%, 100% { content: '...'; }
+}
+
+.loading-dots {
+  display: inline-block;
+  min-width: 18px;
+  animation: loading-dots 1.5s steps(1) infinite;
+}
+
+.loading-dots::after {
+  content: '...';
+  animation: loading-dots 1.5s steps(1) infinite;
+}
