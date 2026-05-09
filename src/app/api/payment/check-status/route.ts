@@ -63,9 +63,10 @@ export async function POST(request: NextRequest) {
           where: { transactionId },
           data: updateData,
         });
+        console.log("✅ Transaction status updated in database:", transactionId, "->", apiStatus);
       } catch (dbError) {
-        // Log but don't fail the request
-        console.error("Failed to update transaction in database:", dbError);
+        console.error("❌ Failed to update transaction in database:", dbError);
+        // Don't fail the request — Cashify API data is still valid
       }
     }
 

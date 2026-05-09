@@ -68,6 +68,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Save transaction to Supabase database
+    let dbSaved = false;
     try {
       await db.transaction.create({
         data: {
@@ -84,9 +85,17 @@ export async function POST(request: NextRequest) {
           expiredAt: expiredAt,
         },
       });
+      dbSaved = true;
+      console.log("✅ Transaction saved to database:", data.data?.transactionId);
     } catch (dbError) {
-      // Log but don't fail the request — payment was already generated
-      console.error("Failed to save transaction to database:", dbError);
+      console.error("❌ Failed to save transaction to database:", dbError);
+      // Still return the payment data — payment was already generated via Cashify
+      // The front-end can still work with Cashify data directly
+    }
+
+    // Include database save status in response so front-end knows
+    if (data.data) {
+      data.data.dbSaved = dbSaved;
     }
 
     return NextResponse.json(data);
