@@ -376,6 +376,7 @@ function PaymentForm() {
             transactionId: data.data.transactionId,
             amount: data.data.totalAmount,
             status: "pending",
+            customerName: customerInfo.name,
             customerPhone: customerInfo.phone,
             customerEmail: customerInfo.email,
             paymentMethod: "QRIS",
@@ -628,11 +629,11 @@ function PaymentDetail() {
 
         if (data.data?.status === "paid" || data.data?.status === "success") {
           setStatus("paid"); setView("success"); setIsPolling(false);
-          try { await fetch("/api/telegram/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transactionId: paymentData.transactionId, amount: paymentData.totalAmount, status: "success", customerPhone: customerInfo.phone, customerEmail: customerInfo.email, paymentMethod: "QRIS", productName: customerInfo.productName }) }); } catch {}
+          try { await fetch("/api/telegram/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transactionId: paymentData.transactionId, amount: paymentData.totalAmount, status: "success", customerName: customerInfo.name, customerPhone: customerInfo.phone, customerEmail: customerInfo.email, paymentMethod: "QRIS", productName: customerInfo.productName }) }); } catch {}
           if (pollingRef.current) clearInterval(pollingRef.current);
         } else if (data.data?.status === "expired" || data.data?.status === "cancel") {
           setStatus("expired"); setView("expired"); setIsPolling(false);
-          try { await fetch("/api/telegram/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transactionId: paymentData.transactionId, amount: paymentData.totalAmount, status: "expired", customerPhone: customerInfo.phone, customerEmail: customerInfo.email, paymentMethod: "QRIS", productName: customerInfo.productName }) }); } catch {}
+          try { await fetch("/api/telegram/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transactionId: paymentData.transactionId, amount: paymentData.totalAmount, status: "expired", customerName: customerInfo.name, customerPhone: customerInfo.phone, customerEmail: customerInfo.email, paymentMethod: "QRIS", productName: customerInfo.productName }) }); } catch {}
           if (pollingRef.current) clearInterval(pollingRef.current);
         }
       } catch {}
@@ -740,20 +741,101 @@ function PaymentDetail() {
         <CountdownTimer expiredAt={expiredAt} />
       </div>
 
-      {/* QRIS Section */}
+      {/* QRIS Section — Animated Upin Ipin */}
       {paymentData.qr_string && (
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.2 }}
-          className="neo-card bg-white p-5"
+          className="neo-card bg-white p-5 overflow-visible relative"
         >
+          {/* Upin Ipin Character Left — Pointing */}
+          <motion.div
+            initial={{ x: -40, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.6, duration: 0.5, type: "spring" }}
+            className="absolute -left-6 bottom-16 z-20 animate-float-left hidden sm:block"
+          >
+            <div className="relative">
+              <img
+                src="/upin-pointing.png"
+                alt="Upin"
+                className="w-20 h-20 object-contain drop-shadow-lg"
+                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; if(t.parentElement) t.parentElement.innerHTML='<div class="w-16 h-16 rounded-full bg-[#3B82F6] border-2 border-[#111] flex items-center justify-center shadow-[2px_2px_0px_#111]"><span class="text-2xl">👦</span></div>'; }}
+              />
+              {/* Speech bubble */}
+              <div className="animate-speech-bounce absolute -top-8 -right-2 neo-card-sm bg-[#FFD93D] px-2 py-1">
+                <span className="font-baloo text-[10px] font-bold text-[#111]">Scan Yuk!</span>
+                <div className="absolute -bottom-1 left-3 w-2 h-2 bg-[#FFD93D] border-r border-b border-[#111] transform rotate-45" />
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Upin Ipin Character Right — Waving */}
+          <motion.div
+            initial={{ x: 40, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.8, duration: 0.5, type: "spring" }}
+            className="absolute -right-6 bottom-16 z-20 animate-float-right hidden sm:block"
+          >
+            <div className="relative">
+              <img
+                src="/upin-waving.png"
+                alt="Ipin"
+                className="w-20 h-20 object-contain drop-shadow-lg"
+                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; if(t.parentElement) t.parentElement.innerHTML='<div class="w-16 h-16 rounded-full bg-[#EF4444] border-2 border-[#111] flex items-center justify-center shadow-[2px_2px_0px_#111]"><span class="text-2xl">👦</span></div>'; }}
+              />
+              {/* Speech bubble */}
+              <div className="animate-speech-bounce absolute -top-8 -left-4 neo-card-sm bg-[#4CAF50] px-2 py-1" style={{ animationDelay: "0.5s" }}>
+                <span className="font-baloo text-[10px] font-bold text-white">Bayar Sini!</span>
+                <div className="absolute -bottom-1 right-3 w-2 h-2 bg-[#4CAF50] border-l border-b border-[#111] transform rotate-[-45deg]" />
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Header with scan animation */}
           <div className="text-center mb-4">
-            <h3 className="font-baloo text-lg font-bold text-[#111] mb-1">Scan QRIS untuk Bayar</h3>
+            <motion.div
+              initial={{ y: -10 }}
+              animate={{ y: 0 }}
+              transition={{ delay: 0.3, type: "spring" }}
+              className="inline-flex items-center gap-2 mb-2"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#FFD93D] border-2 border-[#111] flex items-center justify-center animate-bounce-point">
+                <QrCode className="w-4 h-4 text-[#111]" />
+              </div>
+              <h3 className="font-baloo text-lg font-bold text-[#111]">Scan QRIS untuk Bayar</h3>
+            </motion.div>
             <p className="font-poppins text-xs text-gray-500">Buka e-wallet kamu, scan QR di bawah ini</p>
           </div>
 
-          {/* QR Code */}
-          <div ref={qrCanvasRef}
-            className="mx-auto w-fit p-4 rounded-2xl border-[3px] border-[#111] bg-[#FFF6E9]/50 shadow-[3px_3px_0px_#111] mb-4">
-            <QRCodeCanvas value={paymentData.qr_string} size={240} level="H" bgColor="#FFF6E9" fgColor="#111111" includeMargin={false} />
+          {/* QR Code with scan line animation */}
+          <div className="relative mx-auto w-fit mb-4">
+            <div ref={qrCanvasRef}
+              className="p-4 rounded-2xl border-[3px] border-[#111] bg-[#FFF6E9]/50 shadow-[3px_3px_0px_#111] relative overflow-hidden animate-scan-pulse">
+              <QRCodeCanvas value={paymentData.qr_string} size={240} level="H" bgColor="#FFF6E9" fgColor="#111111" includeMargin={false} />
+              {/* Animated scan line */}
+              <div className="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-[#4CAF50] to-transparent animate-scan-line opacity-60" />
+            </div>
+
+            {/* Upin scan character on mobile (smaller, inside) */}
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.7, type: "spring" }}
+              className="sm:hidden absolute -bottom-4 -right-4 z-10"
+            >
+              <img
+                src="/upin-scan.png"
+                alt="Scan Yuk!"
+                className="w-16 h-16 object-contain drop-shadow-md"
+                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+              />
+            </motion.div>
+          </div>
+
+          {/* Mobile speech bubble */}
+          <div className="sm:hidden text-center mb-3">
+            <div className="inline-block animate-speech-bounce neo-card-sm bg-[#FFD93D] px-3 py-1.5">
+              <span className="font-baloo text-sm font-bold text-[#111]">📱 Scan Yuk! Bayar Sini!</span>
+            </div>
           </div>
 
           <div className="text-center mb-4">
@@ -767,9 +849,14 @@ function PaymentDetail() {
             <CopyButton text={paymentData.transactionId} />
           </div>
 
-          {/* Cara Bayar Steps */}
-          <div className="bg-[#FFF6E9] rounded-xl p-3 mb-4 space-y-2">
-            <p className="font-baloo text-xs font-bold text-[#111] mb-1">Cara Bayar:</p>
+          {/* Cara Bayar Steps — with character */}
+          <div className="bg-[#FFF6E9] rounded-xl p-3 mb-4 space-y-2 relative">
+            <div className="flex items-center gap-2 mb-1">
+              <img src="/upin-scan.png" alt="" className="w-6 h-6 object-contain"
+                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+              />
+              <p className="font-baloo text-xs font-bold text-[#111]">Cara Bayar:</p>
+            </div>
             <div className="flex items-start gap-2">
               <span className="w-4 h-4 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[8px] font-bold shrink-0">1</span>
               <span className="font-poppins text-[10px] text-[#111]/80">Buka e-wallet (DANA/OVO/GoPay/ShopeePay)</span>

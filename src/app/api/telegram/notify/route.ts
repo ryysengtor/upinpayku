@@ -7,6 +7,7 @@ interface TelegramNotifyPayload {
   transactionId: string;
   amount: number;
   status: "pending" | "paid" | "success" | "expired" | "cancel";
+  customerName?: string;
   customerPhone?: string;
   customerEmail?: string;
   paymentMethod?: string;
@@ -60,6 +61,7 @@ export async function POST(request: NextRequest) {
       transactionId,
       amount,
       status,
+      customerName,
       customerPhone,
       customerEmail,
       paymentMethod,
@@ -83,6 +85,7 @@ ${emoji} *UpinPay - Transaksi ${statusLabel}*
 💰 *Nominal:* ${formatCurrency(amount)}
 🆔 *Transaction ID:* \`${transactionId}\`
 💳 *Metode:* ${paymentMethod || "QRIS"}
+${customerName ? `👤 *Nama:* ${customerName}` : ""}
 ${customerPhone ? `📱 *No. HP:* ${customerPhone}` : ""}
 ${customerEmail ? `📧 *Email:* ${customerEmail}` : ""}
 📋 *Status:* ${statusLabel}

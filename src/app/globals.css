@@ -133,6 +133,76 @@
   100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
 }
 
+@keyframes bounce-point {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(-5deg); }
+  50% { transform: translateY(-12px) rotate(0deg); }
+  75% { transform: translateY(-8px) rotate(5deg); }
+}
+
+@keyframes wave-hand {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(15deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(20deg); }
+}
+
+@keyframes scan-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.9; }
+}
+
+@keyframes scan-line {
+  0% { top: 0%; }
+  50% { top: 90%; }
+  100% { top: 0%; }
+}
+
+@keyframes float-left {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  33% { transform: translateX(-5px) translateY(-8px); }
+  66% { transform: translateX(3px) translateY(-4px); }
+}
+
+@keyframes float-right {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  33% { transform: translateX(5px) translateY(-6px); }
+  66% { transform: translateX(-3px) translateY(-10px); }
+}
+
+@keyframes speech-bounce {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.08) translateY(-4px); }
+}
+
+.animate-bounce-point {
+  animation: bounce-point 2s ease-in-out infinite;
+}
+
+.animate-wave-hand {
+  animation: wave-hand 1.5s ease-in-out infinite;
+}
+
+.animate-scan-pulse {
+  animation: scan-pulse 2s ease-in-out infinite;
+}
+
+.animate-scan-line {
+  animation: scan-line 2.5s ease-in-out infinite;
+}
+
+.animate-float-left {
+  animation: float-left 3s ease-in-out infinite;
+}
+
+.animate-float-right {
+  animation: float-right 3s ease-in-out infinite;
+}
+
+.animate-speech-bounce {
+  animation: speech-bounce 1.5s ease-in-out infinite;
+}
+
 .animate-float {
   animation: float 3s ease-in-out infinite;
 }
