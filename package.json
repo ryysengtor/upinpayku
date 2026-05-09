@@ -4,11 +4,12 @@
   "private": true,
   "description": "UpinPay - QRIS Payment Gateway dengan tema Upin & Ipin (MongoDB Atlas)",
   "scripts": {
-    "dev": "next dev -p 3000 --webpack",
+    "dev": "CHOKIDAR_USEPOLLING=true next dev -p 3000 --webpack",
+    "dev:simple": "next dev -p 3000 --webpack",
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "eslint .",
-    "setup:termux": "echo '📦 Installing dependencies for Termux...' && npm install --no-optional && echo '✅ Setup complete! Run: npm run dev'"
+    "setup:termux": "echo '📦 Installing dependencies for Termux (Android)...' && npm install --no-optional && npm install lightningcss-android-arm64 && echo '✅ Setup complete! Run: npm run dev'"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.11",
@@ -54,7 +55,8 @@
   },
   "optionalDependencies": {
     "@napi-rs/canvas": "^1.0.0",
-    "sharp": "^0.34.3"
+    "sharp": "^0.34.3",
+    "lightningcss-android-arm64": "^1.32.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

@@ -14,17 +14,35 @@ const nextConfig: NextConfig = {
   experimental: {
     // Fix: TypeError: Cannot read properties of undefined (reading 'prototype')
     // Caused by MongoDB's bson parser using top-level await + dynamic import in ESM mode
-    // Note: Next.js warns about this, but it's required for mongoose compatibility
     esmExternals: "loose",
   },
 
-  // Enable top-level await support for Webpack
-  // Required by MongoDB's bson parser
-  webpack: (config) => {
+  // Webpack config — fixes for MongoDB + Termux compatibility
+  webpack: (config, { dev }) => {
+    // Required by MongoDB's bson parser
     config.experiments = {
       ...config.experiments,
       topLevelAwait: true,
     };
+
+    // ============================================
+    // Termux Fix: Watchpack EACCES permission denied
+    // Prevents watching root directories like /, /data, /data/data
+    // ============================================
+    if (dev) {
+      config.watchOptions = {
+        ...config.watchOptions,
+        ignored: [
+          "**/node_modules",
+          "**/.git",
+          "**/data/data",
+          "**/data",
+        ],
+        // Use polling on Termux (where inotify is not available)
+        poll: 1000,
+      };
+    }
+
     return config;
   },
 
@@ -32,7 +50,8 @@ const nextConfig: NextConfig = {
   // mongoose: database driver for MongoDB Atlas
   // sharp: optional (Next.js image optimization)
   // @napi-rs/canvas: optional (Telegram invoice images)
-  serverExternalPackages: ["mongoose", "sharp", "@napi-rs/canvas"],
+  // lightningcss: native CSS processor (needs external for Termux)
+  serverExternalPackages: ["mongoose", "sharp", "@napi-rs/canvas", "lightningcss"],
 
   // Security headers
   async headers() {
