@@ -1,19 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* Vercel-optimized configuration */
   reactStrictMode: true,
-  typescript: {
-    ignoreBuildErrors: false,
-  },
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  /* Server external packages — native Node.js modules that need to be bundled */
-  serverExternalPackages: ["@napi-rs/canvas", "sharp"],
+  /* Server external packages — native Node.js modules that need special handling.
+     sharp is optional (used by Next.js image optimization).
+     @napi-rs/canvas is optional (used only for Telegram invoice images).
+     Both are in optionalDependencies and may not be installed on all platforms. */
+  serverExternalPackages: ["sharp", "@napi-rs/canvas"],
   /* Headers for security */
   async headers() {
     return [

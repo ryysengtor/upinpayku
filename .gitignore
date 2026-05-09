@@ -62,6 +62,9 @@ dev.log
 dev.out.log
 server.log
 
+# lockfiles — we use package-lock.json (npm), not bun.lock
+bun.lock
+
 # sandbox/internal
 .claude
 .z-ai-config

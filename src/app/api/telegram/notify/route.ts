@@ -1,7 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createCanvas, loadImage } from "@napi-rs/canvas";
-import fs from "fs";
-import path from "path";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const TELEGRAM_ADMIN_ID = process.env.TELEGRAM_ADMIN_ID || "";
@@ -57,20 +54,6 @@ function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
-function getStatusColor(status: string): string {
-  switch (status) {
-    case "pending":
-      return "#F59E0B";
-    case "success":
-    case "paid":
-      return "#10B981";
-    case "expired":
-      return "#EF4444";
-    default:
-      return "#6B7280";
-  }
-}
-
 async function generateInvoiceImage(payload: {
   transactionId: string;
   amount: number;
@@ -78,289 +61,225 @@ async function generateInvoiceImage(payload: {
   customerName: string;
   customerPhone: string;
   paymentMethod: string;
-}): Promise<Buffer> {
-  const width = 600;
-  const height = 900;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext("2d");
-
-  // Background
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, width, height);
-
-  // Try to load and draw the real Upin Ipin image
-  let hasCharacterImage = false;
+}): Promise<Buffer | null> {
   try {
-    const imagePath = path.join(process.cwd(), "public", "upinipin-real.jpeg");
-    if (fs.existsSync(imagePath)) {
-      const characterImg = await loadImage(imagePath);
-      hasCharacterImage = true;
+    // Dynamic import — @napi-rs/canvas is optional and may not be available on all platforms (e.g. Termux)
+    const { createCanvas, loadImage } = await import("@napi-rs/canvas");
+    const fs = await import("fs");
+    const path = await import("path");
 
-      // Draw character image in the header area with overlay
-      ctx.save();
-      // Draw a rounded rectangle clip for the header
-      ctx.beginPath();
-      ctx.rect(0, 0, width, 160);
-      ctx.clip();
-      // Draw the character image as a background in the header
-      const imgAspect = characterImg.width / characterImg.height;
-      let drawWidth = width;
-      let drawHeight = width / imgAspect;
-      if (drawHeight < 160) {
-        drawHeight = 160;
-        drawWidth = 160 * imgAspect;
+    function getStatusColor(status: string): string {
+      switch (status) {
+        case "pending":
+          return "#F59E0B";
+        case "success":
+        case "paid":
+          return "#10B981";
+        case "expired":
+          return "#EF4444";
+        default:
+          return "#6B7280";
       }
-      const dx = (width - drawWidth) / 2;
-      const dy = (160 - drawHeight) / 2;
-      ctx.globalAlpha = 0.3;
-      ctx.drawImage(characterImg, dx, dy, drawWidth, drawHeight);
-      ctx.globalAlpha = 1.0;
-      ctx.restore();
+    }
 
-      // Yellow overlay on top of the character image
-      ctx.fillStyle = "rgba(255, 217, 61, 0.85)";
+    const width = 600;
+    const height = 900;
+    const canvas = createCanvas(width, height);
+    const ctx = canvas.getContext("2d");
+
+    // Background
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, width, height);
+
+    // Try to load and draw the real Upin Ipin image
+    let hasCharacterImage = false;
+    try {
+      const imagePath = path.join(process.cwd(), "public", "upinipin-real.jpeg");
+      if (fs.existsSync(imagePath)) {
+        const characterImg = await loadImage(imagePath);
+        hasCharacterImage = true;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, width, 160);
+        ctx.clip();
+        const imgAspect = characterImg.width / characterImg.height;
+        let drawWidth = width;
+        let drawHeight = width / imgAspect;
+        if (drawHeight < 160) {
+          drawHeight = 160;
+          drawWidth = 160 * imgAspect;
+        }
+        const dx = (width - drawWidth) / 2;
+        const dy = (160 - drawHeight) / 2;
+        ctx.globalAlpha = 0.3;
+        ctx.drawImage(characterImg, dx, dy, drawWidth, drawHeight);
+        ctx.globalAlpha = 1.0;
+        ctx.restore();
+
+        ctx.fillStyle = "rgba(255, 217, 61, 0.85)";
+        ctx.fillRect(0, 0, width, 160);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(80, 130, 45, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(characterImg, 0, 0, characterImg.width * 0.4, characterImg.height, 35, 85, 90, 90);
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(520, 130, 45, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(characterImg, characterImg.width * 0.6, 0, characterImg.width * 0.4, characterImg.height, 475, 85, 90, 90);
+        ctx.restore();
+
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(80, 130, 45, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(520, 130, 45, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } catch {}
+
+    if (!hasCharacterImage) {
+      ctx.fillStyle = "#FFD93D";
       ctx.fillRect(0, 0, width, 160);
-
-      // Draw character thumbnails on left and right sides
-      ctx.save();
-      // Left character (Upin - thinking)
-      ctx.beginPath();
-      ctx.arc(80, 130, 45, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(characterImg, 0, 0, characterImg.width * 0.4, characterImg.height, 35, 85, 90, 90);
-      ctx.restore();
-
-      ctx.save();
-      // Right character (Ipin - focused)
-      ctx.beginPath();
-      ctx.arc(520, 130, 45, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(characterImg, characterImg.width * 0.6, 0, characterImg.width * 0.4, characterImg.height, 475, 85, 90, 90);
-      ctx.restore();
-
-      // Border circles for character thumbnails
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(80, 130, 45, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(520, 130, 45, 0, Math.PI * 2);
-      ctx.stroke();
     }
-  } catch (err) {
-    console.error("Error loading character image for invoice:", err);
-  }
 
-  if (!hasCharacterImage) {
-    // Fallback: plain yellow header
-    ctx.fillStyle = "#FFD93D";
-    ctx.fillRect(0, 0, width, 160);
-  }
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 160);
+    ctx.lineTo(width, 160);
+    ctx.stroke();
 
-  // Header border
-  ctx.strokeStyle = "#111111";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(0, 160);
-  ctx.lineTo(width, 160);
-  ctx.stroke();
-
-  // Header text
-  ctx.fillStyle = "#111111";
-  ctx.font = "bold 36px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("UpinPay", width / 2, 55);
-
-  ctx.font = "16px sans-serif";
-  ctx.fillStyle = "#333333";
-  ctx.fillText("Payment Gateway", width / 2, 80);
-
-  // Shield text
-  ctx.font = "14px sans-serif";
-  ctx.fillStyle = "#111111";
-  ctx.fillText("\uD83D\uDEE1\uFE0F Secure Payment", width / 2, 105);
-
-  // Tagline with characters
-  if (hasCharacterImage) {
-    ctx.font = "bold 12px sans-serif";
     ctx.fillStyle = "#111111";
-    ctx.fillText("\uD83D\uDC46 Scan Yuk!            Bayar Sini! \uD83D\uDC46", width / 2, 140);
-  }
+    ctx.font = "bold 36px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("UpinPay", width / 2, 55);
 
-  // Invoice title section
-  const titleY = 200;
-  ctx.fillStyle = "#111111";
-  ctx.font = "bold 26px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("Invoice Details", width / 2, titleY);
+    ctx.font = "16px sans-serif";
+    ctx.fillStyle = "#333333";
+    ctx.fillText("Payment Gateway", width / 2, 80);
 
-  // Status badge
-  const statusColor = getStatusColor(payload.status);
-  const statusLabel = getStatusLabel(payload.status);
-  const statusEmoji = getStatusEmoji(payload.status);
-  const badgeText = `${statusEmoji} ${statusLabel}`;
-  ctx.font = "bold 18px sans-serif";
-  const badgeWidth = ctx.measureText(badgeText).width + 36;
-  const badgeX = width / 2 - badgeWidth / 2;
-  const badgeY = titleY + 14;
-
-  // Badge background with rounded corners
-  ctx.fillStyle = statusColor;
-  ctx.beginPath();
-  const br = 10;
-  ctx.moveTo(badgeX + br, badgeY);
-  ctx.lineTo(badgeX + badgeWidth - br, badgeY);
-  ctx.quadraticCurveTo(badgeX + badgeWidth, badgeY, badgeX + badgeWidth, badgeY + br);
-  ctx.lineTo(badgeX + badgeWidth, badgeY + 34 - br);
-  ctx.quadraticCurveTo(badgeX + badgeWidth, badgeY + 34, badgeX + badgeWidth - br, badgeY + 34);
-  ctx.lineTo(badgeX + br, badgeY + 34);
-  ctx.quadraticCurveTo(badgeX, badgeY + 34, badgeX, badgeY + 34 - br);
-  ctx.lineTo(badgeX, badgeY + br);
-  ctx.quadraticCurveTo(badgeX, badgeY, badgeX + br, badgeY);
-  ctx.closePath();
-  ctx.fill();
-
-  // Badge border
-  ctx.strokeStyle = "#111111";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Badge text
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "bold 16px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(badgeText, width / 2, badgeY + 23);
-
-  // Divider line
-  const dividerY = badgeY + 56;
-  ctx.strokeStyle = "#E5E7EB";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(40, dividerY);
-  ctx.lineTo(width - 40, dividerY);
-  ctx.stroke();
-
-  // Detail rows - card style
-  const startX = 50;
-  const valueX = width - 50;
-  let currentY = dividerY + 40;
-  const rowGap = 54;
-
-  function drawRow(label: string, value: string, isLarge = false) {
-    // Row background
-    if (isLarge) {
-      ctx.fillStyle = "#FFF6E9";
-      ctx.beginPath();
-      const rowBr = 8;
-      ctx.moveTo(startX - 10 + rowBr, currentY - 20);
-      ctx.lineTo(valueX + 10 - rowBr, currentY - 20);
-      ctx.quadraticCurveTo(valueX + 10, currentY - 20, valueX + 10, currentY - 20 + rowBr);
-      ctx.lineTo(valueX + 10, currentY + 20 - rowBr);
-      ctx.quadraticCurveTo(valueX + 10, currentY + 20, valueX + 10 - rowBr, currentY + 20);
-      ctx.lineTo(startX - 10 + rowBr, currentY + 20);
-      ctx.quadraticCurveTo(startX - 10, currentY + 20, startX - 10, currentY + 20 - rowBr);
-      ctx.lineTo(startX - 10, currentY - 20 + rowBr);
-      ctx.quadraticCurveTo(startX - 10, currentY - 20, startX - 10 + rowBr, currentY - 20);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#FFD93D";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = "#6B7280";
     ctx.font = "14px sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText(label, startX, currentY);
-
     ctx.fillStyle = "#111111";
-    if (isLarge) {
-      ctx.font = "bold 30px sans-serif";
-    } else {
-      ctx.font = "bold 16px sans-serif";
-    }
-    ctx.textAlign = "right";
-    ctx.fillText(value, valueX, currentY + (isLarge ? 8 : 0));
+    ctx.fillText("🛡️ Secure Payment", width / 2, 105);
 
-    if (!isLarge) {
-      ctx.strokeStyle = "#F3F4F6";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(startX, currentY + 16);
-      ctx.lineTo(width - startX, currentY + 16);
-      ctx.stroke();
+    if (hasCharacterImage) {
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillStyle = "#111111";
+      ctx.fillText("👆 Scan Yuk!            Bayar Sini! 👆", width / 2, 140);
     }
 
-    currentY += isLarge ? rowGap + 16 : rowGap;
-  }
+    const titleY = 200;
+    ctx.fillStyle = "#111111";
+    ctx.font = "bold 26px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Invoice Details", width / 2, titleY);
 
-  drawRow("\uD83D\uDC64 Nama", payload.customerName || "-");
-  drawRow("\uD83D\uDCF1 WhatsApp", payload.customerPhone || "-");
-  drawRow("\uD83D\uDCB0 Nominal", formatCurrency(payload.amount), true);
-  drawRow("\uD83C\uDD94 Invoice", payload.transactionId);
-  drawRow("\uD83D\uDCB3 Metode", payload.paymentMethod || "QRIS");
-
-  const dateTime = new Date().toLocaleString("id-ID", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-  drawRow("\u23F0 Waktu", dateTime);
-
-  // Footer section with character image
-  try {
-    const imagePath = path.join(process.cwd(), "public", "upinipin-real.jpeg");
-    if (fs.existsSync(imagePath)) {
-      const characterImg = await loadImage(imagePath);
-      // Small character thumbnails in footer
-      ctx.save();
-      ctx.globalAlpha = 0.15;
-      ctx.drawImage(characterImg, 0, height - 80, 120, 80);
-      ctx.drawImage(characterImg, width - 120, height - 80, 120, 80);
-      ctx.globalAlpha = 1.0;
-      ctx.restore();
-    }
-  } catch {}
-
-  // Footer bar
-  ctx.fillStyle = "#FFD93D";
-  ctx.fillRect(0, height - 70, width, 70);
-
-  // Footer divider
-  ctx.fillStyle = "#111111";
-  ctx.fillRect(0, height - 72, width, 2);
-
-  // Footer text
-  ctx.fillStyle = "#111111";
-  ctx.font = "bold 18px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("Powered by UpinPay \uD83D\uDEE1\uFE0F", width / 2, height - 38);
-
-  ctx.font = "12px sans-serif";
-  ctx.fillStyle = "#333333";
-  ctx.fillText("Aman & Terpercaya \u2022 QRIS Payment Gateway", width / 2, height - 16);
-
-  return canvas.toBuffer("image/png");
-}
-
-async function sendInvoiceImageToTelegram(payload: {
-  transactionId: string;
-  amount: number;
-  status: string;
-  customerName: string;
-  customerPhone: string;
-  paymentMethod: string;
-}): Promise<{ imageSent: boolean; error?: string }> {
-  try {
-    const imageBuffer = await generateInvoiceImage(payload);
-
-    const statusEmoji = getStatusEmoji(payload.status);
+    const statusColor = getStatusColor(payload.status);
     const statusLabel = getStatusLabel(payload.status);
+    const statusEmoji = getStatusEmoji(payload.status);
+    const badgeText = `${statusEmoji} ${statusLabel}`;
+    ctx.font = "bold 18px sans-serif";
+    const badgeWidth = ctx.measureText(badgeText).width + 36;
+    const badgeX = width / 2 - badgeWidth / 2;
+    const badgeY = titleY + 14;
+
+    ctx.fillStyle = statusColor;
+    ctx.beginPath();
+    const br = 10;
+    ctx.moveTo(badgeX + br, badgeY);
+    ctx.lineTo(badgeX + badgeWidth - br, badgeY);
+    ctx.quadraticCurveTo(badgeX + badgeWidth, badgeY, badgeX + badgeWidth, badgeY + br);
+    ctx.lineTo(badgeX + badgeWidth, badgeY + 34 - br);
+    ctx.quadraticCurveTo(badgeX + badgeWidth, badgeY + 34, badgeX + badgeWidth - br, badgeY + 34);
+    ctx.lineTo(badgeX + br, badgeY + 34);
+    ctx.quadraticCurveTo(badgeX, badgeY + 34, badgeX, badgeY + 34 - br);
+    ctx.lineTo(badgeX, badgeY + br);
+    ctx.quadraticCurveTo(badgeX, badgeY, badgeX + br, badgeY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 16px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(badgeText, width / 2, badgeY + 23);
+
+    const dividerY = badgeY + 56;
+    ctx.strokeStyle = "#E5E7EB";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(40, dividerY);
+    ctx.lineTo(width - 40, dividerY);
+    ctx.stroke();
+
+    const startX = 50;
+    const valueX = width - 50;
+    let currentY = dividerY + 40;
+    const rowGap = 54;
+
+    function drawRow(label: string, value: string, isLarge = false) {
+      if (isLarge) {
+        ctx.fillStyle = "#FFF6E9";
+        ctx.beginPath();
+        const rowBr = 8;
+        ctx.moveTo(startX - 10 + rowBr, currentY - 20);
+        ctx.lineTo(valueX + 10 - rowBr, currentY - 20);
+        ctx.quadraticCurveTo(valueX + 10, currentY - 20, valueX + 10, currentY - 20 + rowBr);
+        ctx.lineTo(valueX + 10, currentY + 20 - rowBr);
+        ctx.quadraticCurveTo(valueX + 10, currentY + 20, valueX + 10 - rowBr, currentY + 20);
+        ctx.lineTo(startX - 10 + rowBr, currentY + 20);
+        ctx.quadraticCurveTo(startX - 10, currentY + 20, startX - 10, currentY + 20 - rowBr);
+        ctx.lineTo(startX - 10, currentY - 20 + rowBr);
+        ctx.quadraticCurveTo(startX - 10, currentY - 20, startX - 10 + rowBr, currentY - 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#FFD93D";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#6B7280";
+      ctx.font = "14px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(label, startX, currentY);
+
+      ctx.fillStyle = "#111111";
+      if (isLarge) {
+        ctx.font = "bold 30px sans-serif";
+      } else {
+        ctx.font = "bold 16px sans-serif";
+      }
+      ctx.textAlign = "right";
+      ctx.fillText(value, valueX, currentY + (isLarge ? 8 : 0));
+
+      if (!isLarge) {
+        ctx.strokeStyle = "#F3F4F6";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(startX, currentY + 16);
+        ctx.lineTo(width - startX, currentY + 16);
+        ctx.stroke();
+      }
+
+      currentY += isLarge ? rowGap + 16 : rowGap;
+    }
+
+    drawRow("👤 Nama", payload.customerName || "-");
+    drawRow("📱 WhatsApp", payload.customerPhone || "-");
+    drawRow("💰 Nominal", formatCurrency(payload.amount), true);
+    drawRow("🔑 Invoice", payload.transactionId);
+    drawRow("💳 Metode", payload.paymentMethod || "QRIS");
+
     const dateTime = new Date().toLocaleString("id-ID", {
       timeZone: "Asia/Jakarta",
       year: "numeric",
@@ -370,48 +289,38 @@ async function sendInvoiceImageToTelegram(payload: {
       minute: "2-digit",
       second: "2-digit",
     });
+    drawRow("⏰ Waktu", dateTime);
 
-    const captionText = `\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557
-   \uD83C\uDFEA UpinPay - Payment Gateway
-\u255A\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255D
+    // Footer
+    try {
+      const imagePath = path.join(process.cwd(), "public", "upinipin-real.jpeg");
+      if (fs.existsSync(imagePath)) {
+        const characterImg = await loadImage(imagePath);
+        ctx.save();
+        ctx.globalAlpha = 0.15;
+        ctx.drawImage(characterImg, 0, height - 80, 120, 80);
+        ctx.drawImage(characterImg, width - 120, height - 80, 120, 80);
+        ctx.globalAlpha = 1.0;
+        ctx.restore();
+      }
+    } catch {}
 
-\uD83D\uDCCB Invoice Details
-\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
+    ctx.fillStyle = "#FFD93D";
+    ctx.fillRect(0, height - 70, width, 70);
+    ctx.fillStyle = "#111111";
+    ctx.fillRect(0, height - 72, width, 2);
+    ctx.fillStyle = "#111111";
+    ctx.font = "bold 18px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Powered by UpinPay 🛡️", width / 2, height - 38);
+    ctx.font = "12px sans-serif";
+    ctx.fillStyle = "#333333";
+    ctx.fillText("Aman & Terpercaya • QRIS Payment Gateway", width / 2, height - 16);
 
-\uD83D\uDC64 Nama: ${payload.customerName || "-"}
-\uD83D\uDCF1 WhatsApp: ${payload.customerPhone || "-"}
-\uD83D\uDCB0 Nominal: ${formatCurrency(payload.amount)}
-\uD83C\uDD94 Invoice: ${payload.transactionId}
-\uD83D\uDCB3 Metode: ${payload.paymentMethod || "QRIS"}
-\uD83D\uDCCB Status: ${statusEmoji} ${statusLabel}
-
-\u23F0 ${dateTime}
-\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
-Powered by UpinPay \uD83D\uDEE1\uFE0F \u2022 Aman & Terpercaya`;
-
-    const formData = new FormData();
-    formData.append("chat_id", TELEGRAM_ADMIN_ID);
-    formData.append("photo", new Blob([imageBuffer], { type: "image/png" }), "invoice.png");
-    formData.append("caption", captionText);
-    formData.append("parse_mode", "HTML");
-
-    const telegramPhotoUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`;
-    const photoResponse = await fetch(telegramPhotoUrl, {
-      method: "POST",
-      body: formData,
-    });
-
-    const photoData = await photoResponse.json();
-
-    if (!photoData.ok) {
-      console.error("Telegram sendPhoto error:", photoData);
-      return { imageSent: false, error: JSON.stringify(photoData) };
-    }
-
-    return { imageSent: true };
+    return canvas.toBuffer("image/png");
   } catch (error) {
-    console.error("Invoice image generation/send error:", error);
-    return { imageSent: false, error: String(error) };
+    console.error("Invoice image generation failed (optional dependency @napi-rs/canvas may not be available):", error);
+    return null;
   }
 }
 
@@ -424,9 +333,7 @@ export async function POST(request: NextRequest) {
       status,
       customerName,
       customerPhone,
-      customerEmail,
       paymentMethod,
-      productName,
     } = body;
 
     if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_ADMIN_ID) {
@@ -442,20 +349,20 @@ export async function POST(request: NextRequest) {
     const message = `
 ${emoji} *UpinPay - Transaksi ${statusLabel}*
 
-\uD83C\uDFEA _Payment Gateway Terpercaya_
-\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
+🏠 _Payment Gateway Terpercaya_
+━━━━━━━━━━━━━━━━━━━━
 
-\uD83D\uDCB0 *Nominal:* ${formatCurrency(amount)}
-\uD83C\uDD94 *Transaction ID:* \`${transactionId}\`
-\uD83D\uDCB3 *Metode:* ${paymentMethod || "QRIS V1"}
-${customerName ? `\uD83D\uDC64 *Nama:* ${customerName}` : ""}
-${customerPhone ? `\uD83D\uDCF1 *WhatsApp:* ${customerPhone}` : ""}
-\uD83D\uDCCB *Status:* ${emoji} ${statusLabel}
+💰 *Nominal:* ${formatCurrency(amount)}
+🔑 *Transaction ID:* \`${transactionId}\`
+💳 *Metode:* ${paymentMethod || "QRIS V1"}
+${customerName ? `👤 *Nama:* ${customerName}` : ""}
+${customerPhone ? `📱 *WhatsApp:* ${customerPhone}` : ""}
+📋 *Status:* ${emoji} ${statusLabel}
 
-\u23F0 _${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}_
+⏰ _${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}_
 
-\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
-\uD83D\uDEE1\uFE0F Powered by UpinPay \u2022 Aman & Terpercaya
+━━━━━━━━━━━━━━━━━━━━
+🛡️ Powered by UpinPay • Aman & Terpercaya
 `.trim();
 
     const telegramUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
@@ -480,24 +387,45 @@ ${customerPhone ? `\uD83D\uDCF1 *WhatsApp:* ${customerPhone}` : ""}
       );
     }
 
-    // Also send invoice image for pending, success, or expired statuses
-    let imageResult: { imageSent: boolean; error?: string } | null = null;
+    // Try to send invoice image (optional — graceful fallback if @napi-rs/canvas is not available)
+    let imageSent = false;
     if (status === "pending" || status === "success" || status === "expired") {
-      imageResult = await sendInvoiceImageToTelegram({
-        transactionId,
-        amount,
-        status,
-        customerName: customerName || "-",
-        customerPhone: customerPhone || "-",
-        paymentMethod: paymentMethod || "QRIS",
-      });
+      try {
+        const imageBuffer = await generateInvoiceImage({
+          transactionId,
+          amount,
+          status,
+          customerName: customerName || "-",
+          customerPhone: customerPhone || "-",
+          paymentMethod: paymentMethod || "QRIS",
+        });
+
+        if (imageBuffer) {
+          const formData = new FormData();
+          formData.append("chat_id", TELEGRAM_ADMIN_ID);
+          formData.append("photo", new Blob([imageBuffer], { type: "image/png" }), "invoice.png");
+          formData.append("caption", message);
+          formData.append("parse_mode", "HTML");
+
+          const telegramPhotoUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`;
+          const photoResponse = await fetch(telegramPhotoUrl, { method: "POST", body: formData });
+          const photoData = await photoResponse.json();
+
+          if (photoData.ok) {
+            imageSent = true;
+          } else {
+            console.error("Telegram sendPhoto error:", photoData);
+          }
+        }
+      } catch (imageError) {
+        console.error("Invoice image send failed (non-fatal):", imageError);
+      }
     }
 
     return NextResponse.json({
       success: true,
       message: "Notification sent",
-      imageSent: imageResult?.imageSent ?? false,
-      imageError: imageResult?.error,
+      imageSent,
     });
   } catch (error) {
     console.error("Telegram notify error:", error);
