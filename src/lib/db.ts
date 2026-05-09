@@ -8,6 +8,12 @@ export const db =
   globalForPrisma.prisma ??
   new PrismaClient({
     log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+    // For Supabase PostgreSQL — use pooler URL if available (better for serverless/Vercel)
+    datasources: {
+      db: {
+        url: process.env.DATABASE_POOLER_URL || process.env.DATABASE_URL,
+      },
+    },
   })
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
