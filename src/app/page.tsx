@@ -360,6 +360,8 @@ function PaymentForm() {
           useUniqueCode: true,
           packageIds: ["com.orderkuota.app"],
           expiredInMinutes: 15,
+          customerName: customerInfo.name,
+          customerPhone: customerInfo.phone,
         }),
       });
       const data = await response.json();

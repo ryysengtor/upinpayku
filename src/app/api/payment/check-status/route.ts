@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
 
 const CASHIFY_BASE_URL = process.env.CASHIFY_BASE_URL || "https://cashify.my.id";
 const CASHIFY_LICENSE_KEY = process.env.CASHIFY_LICENSE_KEY || "";
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Check status from Cashify API
     const response = await fetch(
       `${CASHIFY_BASE_URL}/api/generate/check-status`,
       {
@@ -41,6 +43,30 @@ export async function POST(request: NextRequest) {
         { error: "Failed to check status", details: data },
         { status: response.status }
       );
+    }
+
+    // Update transaction status in database
+    const apiStatus = data.data?.status;
+    if (apiStatus) {
+      try {
+        const updateData: Record<string, unknown> = {
+          status: apiStatus,
+          updatedAt: new Date(),
+        };
+
+        // If paid, record the paid time
+        if (apiStatus === "paid" || apiStatus === "success") {
+          updateData.paidAt = new Date();
+        }
+
+        await db.transaction.updateMany({
+          where: { transactionId },
+          data: updateData,
+        });
+      } catch (dbError) {
+        // Log but don't fail the request
+        console.error("Failed to update transaction in database:", dbError);
+      }
     }
 
     return NextResponse.json(data);

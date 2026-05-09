@@ -1,6 +1,6 @@
 // ============================================
-// UpinPay - Prisma Schema (PostgreSQL / Supabase)
-// Production-ready database configuration
+// UpinPay - Prisma Schema (Supabase PostgreSQL)
+// Production-ready — connection pooling via pgbouncer
 // ============================================
 
 generator client {
@@ -9,13 +9,13 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
 // ============================================
 // UpinPay Transaction Model
-// Stores all payment transactions
+// Stores all QRIS payment transactions
 // ============================================
 
 model Transaction {

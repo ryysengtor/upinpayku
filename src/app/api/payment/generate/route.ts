@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
 
 const CASHIFY_BASE_URL = process.env.CASHIFY_BASE_URL || "https://cashify.my.id";
 const CASHIFY_LICENSE_KEY = process.env.CASHIFY_LICENSE_KEY || "";
@@ -7,7 +8,14 @@ const CASHIFY_QR_ID = process.env.CASHIFY_QR_ID || "";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { amount, useUniqueCode = true, packageIds = ["com.orderkuota.app"], expiredInMinutes = 15 } = body;
+    const {
+      amount,
+      useUniqueCode = true,
+      packageIds = ["com.orderkuota.app"],
+      expiredInMinutes = 15,
+      customerName,
+      customerPhone,
+    } = body;
 
     if (!CASHIFY_LICENSE_KEY) {
       return NextResponse.json(
@@ -16,7 +24,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Always use V1 endpoint
+    if (!amount || amount < 1) {
+      return NextResponse.json(
+        { error: "Amount is required and must be greater than 0" },
+        { status: 400 }
+      );
+    }
+
+    // Call Cashify API to generate QRIS payment
     const endpoint = `${CASHIFY_BASE_URL}/api/generate/qris`;
     const requestBody = {
       id: CASHIFY_QR_ID,
@@ -44,12 +59,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Cashify API doesn't return expiredAt, so we calculate it
+    // Calculate expiration time
     const expMinutes = data.data?.expiredInMinutes || expiredInMinutes || 15;
-    const expiredAt = new Date(Date.now() + expMinutes * 60 * 1000).toISOString();
+    const expiredAt = new Date(Date.now() + expMinutes * 60 * 1000);
 
     if (data.data) {
-      data.data.expiredAt = expiredAt;
+      data.data.expiredAt = expiredAt.toISOString();
+    }
+
+    // Save transaction to Supabase database
+    try {
+      await db.transaction.create({
+        data: {
+          transactionId: data.data?.transactionId || `TXN-${Date.now()}`,
+          customerName: customerName || "Anonim",
+          customerPhone: customerPhone || "",
+          amount: data.data?.originalAmount || amount,
+          totalAmount: data.data?.totalAmount || amount,
+          uniqueNominal: data.data?.uniqueNominal || 0,
+          adminFee: data.data?.adminFee || 0,
+          qrString: data.data?.qr_string || "",
+          status: "pending",
+          paymentMethod: "QRIS V1",
+          expiredAt: expiredAt,
+        },
+      });
+    } catch (dbError) {
+      // Log but don't fail the request — payment was already generated
+      console.error("Failed to save transaction to database:", dbError);
     }
 
     return NextResponse.json(data);
