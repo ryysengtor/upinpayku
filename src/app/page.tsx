@@ -26,6 +26,9 @@ import {
   Search,
   Eye,
   FileText,
+  Home,
+  History,
+  HelpCircle,
 } from "lucide-react";
 
 /* ============================================================
@@ -189,13 +192,10 @@ function SkeletonCard() {
 }
 
 /* ============================================================
-   HEADER — WITH NAV TABS
+   HEADER — SIMPLIFIED WITH LOGO
    ============================================================ */
 
 function Header() {
-  const { view, setView } = useUpinPayStore();
-  const showTabs = view === "form";
-
   return (
     <header className="sticky top-0 z-40 glass border-b-[3px] border-[#111]">
       <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
@@ -215,29 +215,64 @@ function Header() {
           <span className="text-[10px] font-bold text-[#4CAF50]">Aman</span>
         </div>
       </div>
-      {/* Navigation Tabs */}
-      {showTabs && (
-        <div className="max-w-lg mx-auto px-4 pb-2 flex gap-2">
-          <button
-            onClick={() => setView("form")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-[#4CAF50] text-white border-2 border-[#111] shadow-[2px_2px_0px_#111]"
-          >
-            <QrCode className="w-3.5 h-3.5" /> Bayar
-          </button>
-          <button
-            onClick={() => setView("check")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-[#FFF6E9] text-[#111] border-2 border-[#111] hover:bg-[#FFD93D]/50"
-          >
-            <Search className="w-3.5 h-3.5" /> Cek Transaksi
-          </button>
-        </div>
-      )}
     </header>
   );
 }
 
 /* ============================================================
-   HERO — UPIN IPIN BANNER
+   BOTTOM NAVIGATION BAR — MOBILE APP STYLE
+   ============================================================ */
+
+function BottomNav() {
+  const { view, setView } = useUpinPayStore();
+
+  const tabs = [
+    { id: "beranda", label: "Beranda", icon: Home, action: () => setView("form"), active: view === "form" || view === "check" },
+    { id: "riwayat", label: "Riwayat", icon: History, action: () => {}, active: false },
+    { id: "bayar", label: "Bayar", icon: QrCode, action: () => setView("form"), active: false, highlight: true },
+    { id: "bantuan", label: "Bantuan", icon: HelpCircle, action: () => window.open("https://wa.me/6283856801224", "_blank"), active: false },
+    { id: "akun", label: "Akun", icon: User, action: () => {}, active: false },
+  ];
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#111111] border-t-[3px] border-[#FFD93D] safe-area-bottom">
+      <div className="max-w-lg mx-auto flex items-center justify-around px-2 py-1.5">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isHighlight = tab.highlight;
+          const isActive = tab.active;
+
+          if (isHighlight) {
+            return (
+              <button key={tab.id} onClick={tab.action}
+                className="flex flex-col items-center -mt-5 relative"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-[#FFD93D] border-[3px] border-[#111] flex items-center justify-center shadow-[0px_-3px_0px_#111]">
+                  <Icon className="w-7 h-7 text-[#111]" />
+                </div>
+                <span className="font-baloo text-[9px] font-bold text-[#FFD93D] mt-0.5">Bayar</span>
+              </button>
+            );
+          }
+
+          return (
+            <button key={tab.id} onClick={tab.action}
+              className="flex flex-col items-center py-1 px-2 min-w-[48px] min-h-[48px] justify-center"
+            >
+              <Icon className={`w-5 h-5 transition-colors ${isActive ? "text-[#FFD93D]" : "text-white/60"}`} />
+              <span className={`font-baloo text-[9px] font-bold mt-0.5 transition-colors ${isActive ? "text-[#FFD93D]" : "text-white/60"}`}>
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+/* ============================================================
+   HERO — UPIN IPIN BANNER WITH REAL IMAGE
    ============================================================ */
 
 function Hero() {
@@ -246,24 +281,37 @@ function Hero() {
       className="relative overflow-hidden border-b-[3px] border-[#111]"
     >
       <div className="relative w-full">
-        <img src="/upinipin-banner.png" alt="Upin Ipin Banner" className="w-full h-48 sm:h-56 object-cover"
+        <img src="/upinipin-real.jpeg" alt="Upin Ipin Banner" className="w-full h-48 sm:h-56 object-cover object-top"
           onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#FFF6E9] via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#FFF6E9] via-[#FFF6E9]/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#FFD93D]/20 to-transparent" />
       </div>
+
+      {/* Floating mascot badge */}
       <motion.div className="absolute -bottom-4 right-4 z-10" animate={{ y: [0, -6, 0] }} transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}>
-        <div className="w-20 h-20 rounded-2xl border-[3px] border-[#111] bg-white overflow-hidden shadow-[3px_3px_0px_#111]">
-          <img src="/upinipin-mascot.png" alt="Mascot" className="w-full h-full object-cover"
-            onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; if(t.parentElement) t.parentElement.innerHTML='<span class="text-3xl flex items-center justify-center h-full">👦🏻</span>'; }}
+        <div className="w-20 h-20 rounded-2xl border-[3px] border-[#111] bg-[#FFD93D] overflow-hidden shadow-[3px_3px_0px_#111] flex items-center justify-center">
+          <img src="/upinpay-logo.png" alt="UpinPay" className="w-14 h-14 object-contain"
+            onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; if(t.parentElement) t.parentElement.innerHTML='<span class="font-baloo text-2xl font-bold text-[#111]">U</span>'; }}
           />
         </div>
         <div className="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-[#4CAF50] border-2 border-[#111] flex items-center justify-center">
           <Sparkles className="w-2.5 h-2.5 text-white" />
         </div>
       </motion.div>
-      <div className="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-8 bg-gradient-to-t from-[#FFF6E9] to-transparent">
-        <h2 className="font-baloo text-2xl sm:text-3xl font-bold text-[#111] drop-shadow-sm">Bayar QRIS, Senang Je! 🎉</h2>
-        <p className="font-poppins text-xs text-[#111]/70">Payment gateway terpercaya dengan QRIS V1</p>
+
+      {/* Tagline overlay */}
+      <div className="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-10 bg-gradient-to-t from-[#FFF6E9] via-[#FFF6E9]/80 to-transparent">
+        <motion.h2 initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }}
+          className="font-baloo text-2xl sm:text-3xl font-bold text-[#111] drop-shadow-sm"
+        >
+          Bayar QRIS, Senang Je! 🎉
+        </motion.h2>
+        <motion.p initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }}
+          className="font-poppins text-xs text-[#111]/70"
+        >
+          Payment gateway terpercaya dengan QRIS V1
+        </motion.p>
       </div>
     </motion.section>
   );
@@ -351,6 +399,23 @@ function PaymentForm() {
     <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
       className="max-w-lg mx-auto px-4 py-6 space-y-5"
     >
+      {/* Upin Ipin decoration at top of form */}
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+        className="relative neo-card bg-white p-0 overflow-hidden"
+      >
+        <div className="flex items-center gap-3 p-4">
+          <div className="w-16 h-16 rounded-xl border-[3px] border-[#111] overflow-hidden shadow-[2px_2px_0px_#111] shrink-0">
+            <img src="/upinipin-real.jpeg" alt="Upin & Ipin" className="w-full h-full object-cover object-top"
+              onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+            />
+          </div>
+          <div className="flex-1">
+            <p className="font-baloo text-sm font-bold text-[#111]">Hai! Mau bayar apa hari ini? 👋</p>
+            <p className="font-poppins text-[10px] text-gray-500">Isi data di bawah, terus scan QR — gampang je!</p>
+          </div>
+        </div>
+      </motion.div>
+
       {/* QRIS V1 Badge */}
       <div className="neo-card bg-[#4CAF50]/5 p-4 flex items-center gap-3">
         <div className="w-12 h-12 rounded-xl border-2 border-[#111] bg-[#4CAF50] flex items-center justify-center shadow-[2px_2px_0px_#111]">
@@ -371,7 +436,7 @@ function PaymentForm() {
         </div>
         <div>
           <label className="font-poppins text-xs font-semibold text-[#111] mb-1 block">
-            Nama <span className="text-red-500">*</span> <span className="text-gray-400 font-normal">(bisa "Anonim")</span>
+            Nama <span className="text-red-500">*</span> <span className="text-gray-400 font-normal">(bisa &quot;Anonim&quot;)</span>
           </label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -533,7 +598,7 @@ function CheckTransactionPage() {
 }
 
 /* ============================================================
-   PAYMENT DETAIL / QRIS SECTION — WITH SAMPUL
+   PAYMENT DETAIL / QRIS SECTION — WITH SAMPUL + REAL IMAGE
    ============================================================ */
 
 function PaymentDetail() {
@@ -675,30 +740,50 @@ function PaymentDetail() {
         <CountdownTimer expiredAt={expiredAt} />
       </div>
 
-      {/* QRIS SAMPUL — Envelope Design */}
+      {/* QRIS SAMPUL — Envelope Design with Real Image */}
       {paymentData.qr_string && (
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.2 }}
           className="neo-card bg-white p-0 overflow-visible relative"
         >
           {/* Sampul / Cover */}
           <div className="relative">
-            {/* Top banner with Upin Ipin */}
-            <div className="relative bg-gradient-to-br from-[#FFD93D] via-[#FFD93D] to-[#FFC107] p-4 rounded-t-2xl border-b-[3px] border-[#111] overflow-hidden">
-              {/* Character images */}
-              <motion.div initial={{ x: -30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.4, type: "spring" }}
-                className="absolute left-2 -bottom-1 z-10">
-                <img src="/upin-pointing.png" alt="Upin" className="w-16 h-16 object-contain animate-float-left"
+            {/* Top banner with real Upin Ipin photo */}
+            <div className="relative bg-gradient-to-br from-[#FFD93D] via-[#FFD93D] to-[#FFC107] rounded-t-2xl border-b-[3px] border-[#111] overflow-hidden">
+              {/* Real character image as banner background */}
+              <div className="absolute inset-0 opacity-20">
+                <img src="/upinipin-real.jpeg" alt="" className="w-full h-full object-cover object-top"
                   onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
                 />
+              </div>
+
+              {/* Character images on sides */}
+              <motion.div initial={{ x: -30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.4, type: "spring" }}
+                className="absolute left-2 -bottom-1 z-10">
+                <div className="w-14 h-14 rounded-xl border-[2px] border-[#111] overflow-hidden shadow-[2px_2px_0px_#111] bg-white">
+                  <img src="/upinipin-real.jpeg" alt="Upin" className="w-full h-full object-cover object-top"
+                    onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                  />
+                </div>
               </motion.div>
               <motion.div initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.6, type: "spring" }}
                 className="absolute right-2 -bottom-1 z-10">
-                <img src="/upin-waving.png" alt="Ipin" className="w-16 h-16 object-contain animate-float-right"
-                  onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
-                />
+                <div className="w-14 h-14 rounded-xl border-[2px] border-[#111] overflow-hidden shadow-[2px_2px_0px_#111] bg-white">
+                  <img src="/upinipin-real.jpeg" alt="Ipin" className="w-full h-full object-cover object-center"
+                    onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                  />
+                </div>
               </motion.div>
+
+              {/* Speech bubbles */}
+              <div className="animate-speech-bounce absolute top-2 left-2 z-20 neo-card-sm bg-[#FFD93D] px-2 py-0.5">
+                <span className="font-baloo text-[9px] font-bold text-[#111]">Scan Yuk! 👆</span>
+              </div>
+              <div className="animate-speech-bounce absolute top-2 right-2 z-20 neo-card-sm bg-[#4CAF50] px-2 py-0.5" style={{ animationDelay: "0.5s" }}>
+                <span className="font-baloo text-[9px] font-bold text-white">Bayar Sini! 💰</span>
+              </div>
+
               {/* Text */}
-              <div className="text-center relative z-5 py-2">
+              <div className="text-center relative z-5 py-3 px-16">
                 <motion.div animate={{ y: [0, -3, 0] }} transition={{ duration: 2, repeat: Infinity }}>
                   <h3 className="font-baloo text-xl font-bold text-[#111]">📱 Scan QRIS Yuk!</h3>
                   <p className="font-poppins text-[10px] text-[#111]/70">Buka e-wallet, scan QR di bawah</p>
@@ -723,7 +808,7 @@ function PaymentDetail() {
                     <div className="absolute left-2 right-2 h-[2px] bg-gradient-to-r from-transparent via-[#4CAF50] to-transparent animate-scan-line opacity-70" />
                   </div>
 
-                  {/* Speech bubbles */}
+                  {/* Speech bubbles near QR */}
                   <div className="animate-speech-bounce absolute -top-6 left-0 neo-card-sm bg-[#FFD93D] px-2 py-0.5 z-10">
                     <span className="font-baloo text-[9px] font-bold text-[#111]">Scan Yuk!</span>
                   </div>
@@ -804,7 +889,7 @@ function PaymentDetail() {
 }
 
 /* ============================================================
-   SUCCESS PAGE
+   SUCCESS PAGE — WITH UPIN IPIN CHARACTERS
    ============================================================ */
 
 function SuccessPage() {
@@ -836,20 +921,41 @@ function SuccessPage() {
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}
           className="flex flex-col items-center mb-6">
           <div className="relative">
-            <div className="w-24 h-24 rounded-full bg-[#4CAF50] border-4 border-[#111] flex items-center justify-center animate-glow">
-              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5, type: "spring" }}>
-                <CheckCircle2 className="w-12 h-12 text-white" />
-              </motion.div>
+            {/* Real Upin Ipin photo for success */}
+            <motion.div initial={{ scale: 0, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.3, type: "spring" }}
+              className="w-28 h-28 rounded-2xl border-[4px] border-[#111] overflow-hidden shadow-[4px_4px_0px_#111] mb-3"
+            >
+              <img src="/upinipin-real.jpeg" alt="Upin & Ipin" className="w-full h-full object-cover object-top"
+                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+              />
+            </motion.div>
+            {/* Success check overlay */}
+            <div className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-[#4CAF50] border-3 border-[#111] flex items-center justify-center shadow-[2px_2px_0px_#111]">
+              <CheckCircle2 className="w-5 h-5 text-white" />
             </div>
-            <div className="absolute inset-0 rounded-full border-4 border-[#4CAF50] animate-pulse-ring" />
+            {/* Sparkle decorations */}
+            <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+              className="absolute -top-2 -right-2"
+            >
+              <Sparkles className="w-5 h-5 text-[#FFD93D]" />
+            </motion.div>
           </div>
+
           <motion.h2 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.6 }}
             className="font-baloo text-2xl sm:text-3xl font-bold text-[#4CAF50] mt-4 text-center">
             PEMBAYARAN BERHASIL! 🎉
           </motion.h2>
           <motion.p initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8 }}
             className="font-poppins text-sm text-gray-500 text-center mt-1">Transaksi kamu telah berhasil diproses</motion.p>
+
+          {/* Fun speech bubble */}
+          <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1 }}
+            className="mt-3 neo-card-sm bg-[#FFD93D] px-4 py-2"
+          >
+            <p className="font-baloo text-sm font-bold text-[#111]">Terima kasih ye! 😄👍</p>
+          </motion.div>
         </motion.div>
+
         {paymentData && (
           <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.9 }}
             className="neo-card bg-white p-5 space-y-3 mb-6">
@@ -902,7 +1008,7 @@ function SuccessPage() {
 }
 
 /* ============================================================
-   EXPIRED PAGE
+   EXPIRED PAGE — WITH SAD UPIN IPIN CHARACTERS
    ============================================================ */
 
 function ExpiredPage() {
@@ -910,13 +1016,42 @@ function ExpiredPage() {
   return (
     <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-lg mx-auto px-4 py-8">
       <div className="flex flex-col items-center mb-6">
+        {/* Real Upin Ipin photo with sad overlay */}
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          className="w-24 h-24 rounded-full bg-red-100 border-4 border-[#111] flex items-center justify-center mb-4">
-          <XCircle className="w-12 h-12 text-red-500" />
+          className="relative mb-4"
+        >
+          <div className="w-28 h-28 rounded-2xl border-[4px] border-[#111] overflow-hidden shadow-[4px_4px_0px_#111] relative">
+            <img src="/upinipin-real.jpeg" alt="Upin & Ipin" className="w-full h-full object-cover object-top"
+              onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+            />
+            {/* Sad overlay */}
+            <div className="absolute inset-0 bg-gray-500/30" />
+          </div>
+          {/* Expired X overlay */}
+          <div className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-red-500 border-3 border-[#111] flex items-center justify-center shadow-[2px_2px_0px_#111]">
+            <XCircle className="w-5 h-5 text-white" />
+          </div>
         </motion.div>
-        <h2 className="font-baloo text-2xl font-bold text-red-500 text-center">PEMBAYARAN EXPIRED ⌛</h2>
-        <p className="font-poppins text-sm text-gray-500 text-center mt-1">Waktu pembayaran telah habis</p>
+
+        <motion.h2 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }}
+          className="font-baloo text-2xl font-bold text-red-500 text-center"
+        >
+          PEMBAYARAN EXPIRED ⌛
+        </motion.h2>
+        <motion.p initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }}
+          className="font-poppins text-sm text-gray-500 text-center mt-1"
+        >
+          Waktu pembayaran telah habis
+        </motion.p>
+
+        {/* Sad speech bubble */}
+        <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.7 }}
+          className="mt-3 neo-card-sm bg-red-50 px-4 py-2"
+        >
+          <p className="font-baloo text-sm font-bold text-red-600">Yah... kehabisan waktu 😢</p>
+        </motion.div>
       </div>
+
       {paymentData && (
         <div className="neo-card bg-white p-5 space-y-3 mb-6">
           <div className="flex items-center justify-between py-1.5">
@@ -949,27 +1084,6 @@ function ExpiredPage() {
 }
 
 /* ============================================================
-   FOOTER
-   ============================================================ */
-
-function Footer() {
-  return (
-    <footer className="mt-auto bg-[#111] text-white py-6 border-t-[3px] border-[#FFD93D]">
-      <div className="max-w-lg mx-auto px-4 text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <div className="w-6 h-6 rounded-lg bg-[#FFD93D] flex items-center justify-center">
-            <span className="font-baloo text-xs font-bold text-[#111]">U</span>
-          </div>
-          <span className="font-baloo text-sm font-bold">UpinPay</span>
-        </div>
-        <p className="font-poppins text-[10px] text-white/50">© 2025 UpinPay. QRIS Payment Gateway Terpercaya.</p>
-        <p className="font-poppins text-[10px] text-white/30 mt-1">Powered by Cashify • Aman & Terpercaya</p>
-      </div>
-    </footer>
-  );
-}
-
-/* ============================================================
    ERROR BANNER
    ============================================================ */
 
@@ -993,7 +1107,7 @@ function ErrorBanner() {
 export default function UpinPayPage() {
   const { view } = useUpinPayStore();
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF6E9]">
+    <div className="min-h-screen flex flex-col bg-[#FFF6E9] pb-20">
       <Header />
       {(view === "form" || view === "check") && <Hero />}
       <ErrorBanner />
@@ -1026,7 +1140,8 @@ export default function UpinPayPage() {
           )}
         </AnimatePresence>
       </main>
-      <Footer />
+      {/* Bottom Navigation — Always visible */}
+      <BottomNav />
     </div>
   );
 }
