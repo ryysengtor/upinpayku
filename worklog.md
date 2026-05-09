@@ -20,3 +20,28 @@ Stage Summary:
 - Bottom navigation bar completely removed
 - QRIS payment button now shows CORIS|UpinPay logo image
 - Character sprites regenerated with green/yellow backgrounds for proper mix-blend-mode multiply blending
+
+---
+Task ID: 3
+Agent: Main
+Task: Add unique opening sound effect when the app is opened
+
+Work Log:
+- Created a custom UpinPay welcome jingle using Web Audio API with 4 parts:
+  1. "Ding-Dong" doorbell sound (C5 → G4) for friendly greeting
+  2. Cheerful ascending sparkle notes (E5, G5, C6, E6) with vibrato
+  3. Final "ta-da!" C major chord (C5, E5, G5) for celebration
+  4. High bell ring finale (C7) for a finishing touch
+- Added a welcome overlay screen that shows on first load with animated Upin & Ipin characters
+- The overlay has a "Tap untuk Mulai! 🔊" button that triggers the welcome sound
+- Added a floating sound toggle button (bottom-right) to enable/disable sounds
+- Clicking the sound-on button replays the welcome jingle
+- Sound respects browser autoplay policies (requires user interaction first)
+- Added Volume2 and VolumeX icons from lucide-react
+- All lint checks pass, dev server compiles successfully
+
+Stage Summary:
+- Unique UpinPay welcome jingle plays on first app interaction
+- Welcome overlay with animated characters and "Tap to Start" CTA
+- Floating sound toggle button for on/off control
+- Sound uses Web Audio API (no external files needed)

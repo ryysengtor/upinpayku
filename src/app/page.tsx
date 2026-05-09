@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeCanvas } from "qrcode.react";
 import { useUpinPayStore } from "@/lib/store";
@@ -30,6 +30,8 @@ import {
   History,
   HelpCircle,
   MoreVertical,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 /* ============================================================
@@ -45,6 +47,118 @@ function formatCurrency(amount: number): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+/* ============================================================
+   WELCOME SOUND — Unique UpinPay Jingle using Web Audio API
+   ============================================================ */
+
+let welcomeSoundPlayed = false;
+
+function playWelcomeSound() {
+  if (welcomeSoundPlayed) return;
+  welcomeSoundPlayed = true;
+
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ac = new AudioCtx();
+
+    // Master gain for overall volume
+    const masterGain = ac.createGain();
+    masterGain.gain.setValueAtTime(0.25, ac.currentTime);
+    masterGain.connect(ac.destination);
+
+    // --- Part 1: "Ding-Dong" doorbell (C5 → G4) ---
+    const dingOsc = ac.createOscillator();
+    const dingGain = ac.createGain();
+    dingOsc.type = "sine";
+    dingOsc.frequency.setValueAtTime(523.25, ac.currentTime); // C5
+    dingGain.gain.setValueAtTime(0.4, ac.currentTime);
+    dingGain.gain.exponentialRampToValueAtTime(0.01, ac.currentTime + 0.35);
+    dingOsc.connect(dingGain);
+    dingGain.connect(masterGain);
+    dingOsc.start(ac.currentTime);
+    dingOsc.stop(ac.currentTime + 0.35);
+
+    const dongOsc = ac.createOscillator();
+    const dongGain = ac.createGain();
+    dongOsc.type = "sine";
+    dongOsc.frequency.setValueAtTime(392.00, ac.currentTime + 0.2); // G4
+    dongGain.gain.setValueAtTime(0.001, ac.currentTime);
+    dongGain.gain.setValueAtTime(0.4, ac.currentTime + 0.2);
+    dongGain.gain.exponentialRampToValueAtTime(0.01, ac.currentTime + 0.7);
+    dongOsc.connect(dongGain);
+    dongGain.connect(masterGain);
+    dongOsc.start(ac.currentTime + 0.2);
+    dongOsc.stop(ac.currentTime + 0.7);
+
+    // --- Part 2: Cheerful ascending sparkle (E5, G5, C6, E6) ---
+    const sparkleNotes = [659.25, 783.99, 1046.50, 1318.51]; // E5, G5, C6, E6
+    sparkleNotes.forEach((freq, i) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "triangle";
+      const startTime = ac.currentTime + 0.45 + i * 0.1;
+      osc.frequency.setValueAtTime(freq, startTime);
+      // Add slight vibrato for richness
+      const vibrato = ac.createOscillator();
+      const vibratoGain = ac.createGain();
+      vibrato.frequency.setValueAtTime(5, startTime);
+      vibratoGain.gain.setValueAtTime(3, startTime);
+      vibrato.connect(vibratoGain);
+      vibratoGain.connect(osc.frequency);
+      vibrato.start(startTime);
+      vibrato.stop(startTime + 0.25);
+
+      gain.gain.setValueAtTime(0.3, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.2);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(startTime);
+      osc.stop(startTime + 0.25);
+    });
+
+    // --- Part 3: Final "ta-da!" chord (C major spread) ---
+    const chordNotes = [523.25, 659.25, 783.99]; // C5, E5, G5
+    const chordStart = ac.currentTime + 0.95;
+    chordNotes.forEach((freq) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, chordStart);
+      gain.gain.setValueAtTime(0.2, chordStart);
+      gain.gain.setValueAtTime(0.35, chordStart + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.01, chordStart + 0.6);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(chordStart);
+      osc.stop(chordStart + 0.6);
+    });
+
+    // --- Part 4: High bell ring finale ---
+    const bellOsc = ac.createOscillator();
+    const bellGain = ac.createGain();
+    bellOsc.type = "sine";
+    bellOsc.frequency.setValueAtTime(2093, ac.currentTime + 1.0); // C7
+    bellGain.gain.setValueAtTime(0.15, ac.currentTime + 1.0);
+    bellGain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.8);
+    bellOsc.connect(bellGain);
+    bellGain.connect(masterGain);
+    bellOsc.start(ac.currentTime + 1.0);
+    bellOsc.stop(ac.currentTime + 1.8);
+
+    // Fade out master
+    masterGain.gain.setValueAtTime(0.25, ac.currentTime + 1.3);
+    masterGain.gain.linearRampToValueAtTime(0, ac.currentTime + 2.0);
+
+  } catch {
+    // Silently fail if audio not supported
+  }
+}
+
+/* Reset the welcome sound flag (for re-playing) */
+function resetWelcomeSound() {
+  welcomeSoundPlayed = false;
 }
 
 /* ============================================================
@@ -1222,9 +1336,152 @@ function ErrorBanner() {
 
 export default function UpinPayPage() {
   const { view } = useUpinPayStore();
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showTapOverlay, setShowTapOverlay] = useState(true);
+  const hasPlayedRef = useRef(false);
+
+  // Try to play welcome sound on first user interaction
+  const handleFirstInteraction = useCallback(() => {
+    if (hasPlayedRef.current) return;
+    hasPlayedRef.current = true;
+    if (soundEnabled) {
+      playWelcomeSound();
+    }
+    setShowTapOverlay(false);
+  }, [soundEnabled]);
+
+  // Also listen for any click/touch on the page to dismiss overlay
+  useEffect(() => {
+    const handler = () => {
+      if (!hasPlayedRef.current) {
+        hasPlayedRef.current = true;
+        if (soundEnabled) {
+          playWelcomeSound();
+        }
+        setShowTapOverlay(false);
+      }
+    };
+    window.addEventListener("click", handler, { once: true });
+    window.addEventListener("touchstart", handler, { once: true });
+    return () => {
+      window.removeEventListener("click", handler);
+      window.removeEventListener("touchstart", handler);
+    };
+  }, [soundEnabled]);
+
+  // Toggle sound
+  const toggleSound = () => {
+    setSoundEnabled((prev) => !prev);
+  };
+
+  // Replay welcome sound on toggle back on
+  const handleSoundOn = () => {
+    setSoundEnabled(true);
+    resetWelcomeSound();
+    hasPlayedRef.current = false;
+    // Small delay then play
+    setTimeout(() => {
+      hasPlayedRef.current = true;
+      playWelcomeSound();
+    }, 100);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FFF6E9]">
+      {/* Welcome Tap Overlay — shows on first load, plays sound on interaction */}
+      <AnimatePresence>
+        {showTapOverlay && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.05 }}
+            transition={{ duration: 0.4 }}
+            className="fixed inset-0 z-[100] bg-[#FFF6E9]/95 backdrop-blur-sm flex flex-col items-center justify-center cursor-pointer"
+            onClick={handleFirstInteraction}
+            onTouchStart={handleFirstInteraction}
+          >
+            <motion.div
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              className="flex flex-col items-center gap-6"
+            >
+              {/* Animated Upin Ipin characters */}
+              <div className="flex items-end gap-2">
+                <motion.div
+                  animate={{ y: [0, -8, 0], rotate: [0, -5, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <img src="/upin-wave-sprite.png" alt="Upin" className="w-24 h-24 sm:w-32 sm:h-32 object-contain character-sprite"
+                    onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                  />
+                </motion.div>
+                <motion.div
+                  animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
+                >
+                  <img src="/ipin-point-sprite.png" alt="Ipin" className="w-24 h-24 sm:w-32 sm:h-32 object-contain character-sprite"
+                    onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                  />
+                </motion.div>
+              </div>
+
+              {/* Logo */}
+              <motion.div
+                animate={{ scale: [1, 1.03, 1] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                className="flex flex-col items-center"
+              >
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-[3px] border-[#111] bg-[#FFD93D] overflow-hidden shadow-[4px_4px_0px_#111] flex items-center justify-center mb-3">
+                  <img src="/upinpay-logo.png" alt="UpinPay" className="w-14 h-14 sm:w-18 sm:h-18 object-contain"
+                    onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; if(t.parentElement) t.parentElement.innerHTML='<span class="font-baloo text-3xl font-bold text-[#111]">U</span>'; }}
+                  />
+                </div>
+                <h1 className="font-baloo text-3xl sm:text-4xl font-bold text-[#111]">UpinPay</h1>
+                <p className="font-poppins text-xs sm:text-sm text-gray-500 mt-1">QRIS Payment Gateway</p>
+              </motion.div>
+
+              {/* Tap to start CTA */}
+              <motion.button
+                animate={{ scale: [1, 1.08, 1], boxShadow: ["3px 3px 0px #111", "5px 5px 0px #111", "3px 3px 0px #111"] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                className="neo-btn bg-gradient-to-r from-[#FFD93D] to-amber-400 text-[#111] px-8 py-4 font-baloo text-lg font-bold flex items-center gap-3 mt-2"
+              >
+                <Volume2 className="w-6 h-6" />
+                Tap untuk Mulai! 🔊
+              </motion.button>
+
+              <motion.p
+                animate={{ opacity: [0.4, 1, 0.4] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                className="font-poppins text-[10px] text-gray-400"
+              >
+                Sound akan diputar saat membuka app
+              </motion.p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Sound Toggle — floating button */}
+      {!showTapOverlay && (
+        <motion.button
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.5, type: "spring" }}
+          onClick={soundEnabled ? toggleSound : handleSoundOn}
+          className="fixed bottom-4 right-4 z-50 w-10 h-10 rounded-full border-2 border-[#111] bg-white flex items-center justify-center shadow-[2px_2px_0px_#111] hover:bg-[#FFD93D]/20 transition-colors"
+          aria-label={soundEnabled ? "Matikan suara" : "Nyalakan suara"}
+          title={soundEnabled ? "Matikan suara" : "Nyalakan suara"}
+        >
+          {soundEnabled ? (
+            <Volume2 className="w-4 h-4 text-[#4CAF50]" />
+          ) : (
+            <VolumeX className="w-4 h-4 text-gray-400" />
+          )}
+        </motion.button>
+      )}
+
       <Header />
       {(view === "form" || view === "check") && <Hero />}
       <ErrorBanner />
