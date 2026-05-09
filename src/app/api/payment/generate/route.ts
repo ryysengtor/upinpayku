@@ -59,6 +59,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Cashify API doesn't return expiredAt, so we calculate it
+    const expiredInMinutes = data.data?.expiredInMinutes || payload.expiredInMinutes || 15;
+    const expiredAt = new Date(Date.now() + expiredInMinutes * 60 * 1000).toISOString();
+
+    // Add expiredAt to the response data
+    if (data.data) {
+      data.data.expiredAt = expiredAt;
+    }
+
     return NextResponse.json(data);
   } catch (error) {
     console.error("Generate payment error:", error);

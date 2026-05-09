@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { QRCodeSVG } from "qrcode.react";
+import { QRCodeCanvas } from "qrcode.react";
 import { useUpinPayStore } from "@/lib/store";
 import {
   Shield,
@@ -20,7 +20,6 @@ import {
   Users,
   ChevronDown,
   Sparkles,
-  Timer,
   AlertCircle,
   CheckCircle2,
   XCircle,
@@ -28,7 +27,6 @@ import {
   Zap,
   Banknote,
   Loader2,
-  Volume2,
 } from "lucide-react";
 
 /* ============================================================
@@ -59,18 +57,6 @@ function formatCurrency(amount: number): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
-}
-
-function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleString("id-ID", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
 }
 
 /* ============================================================
@@ -151,27 +137,27 @@ function CountdownTimer({ expiredAt }: { expiredAt: string }) {
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="flex items-center gap-1.5">
-        <Clock className="w-4 h-4 text-upin-black" />
-        <span className="font-baloo text-sm font-bold text-upin-black">
+        <Clock className="w-4 h-4 text-[#111]" />
+        <span className="font-baloo text-sm font-bold text-[#111]">
           {isExpired ? "Waktu Habis!" : "Sisa Waktu:"}
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <div className="neo-card-sm bg-upin-white px-3 py-1.5 flex items-center gap-1">
-          <span className="font-baloo text-2xl font-bold text-upin-black">
+        <div className="neo-card-sm bg-white px-3 py-1.5 flex items-center gap-1">
+          <span className="font-baloo text-2xl font-bold text-[#111]">
             {String(timeLeft.minutes).padStart(2, "0")}
           </span>
-          <span className="text-xs text-muted-foreground">menit</span>
+          <span className="text-xs text-gray-500">menit</span>
         </div>
-        <span className="font-baloo text-2xl font-bold text-upin-black animate-pulse">:</span>
-        <div className="neo-card-sm bg-upin-white px-3 py-1.5 flex items-center gap-1">
-          <span className="font-baloo text-2xl font-bold text-upin-black">
+        <span className="font-baloo text-2xl font-bold text-[#111] animate-pulse">:</span>
+        <div className="neo-card-sm bg-white px-3 py-1.5 flex items-center gap-1">
+          <span className="font-baloo text-2xl font-bold text-[#111]">
             {String(timeLeft.seconds).padStart(2, "0")}
           </span>
-          <span className="text-xs text-muted-foreground">detik</span>
+          <span className="text-xs text-gray-500">detik</span>
         </div>
       </div>
-      <div className="w-full h-2 bg-upin-cream rounded-full border border-upin-black overflow-hidden mt-1">
+      <div className="w-full h-2 bg-[#FFF6E9] rounded-full border border-[#111] overflow-hidden mt-1">
         <motion.div
           className="h-full rounded-full"
           style={{
@@ -242,7 +228,6 @@ function CopyButton({ text }: { text: string }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback
       const textarea = document.createElement("textarea");
       textarea.value = text;
       document.body.appendChild(textarea);
@@ -257,7 +242,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="neo-card-sm flex items-center gap-1 px-2.5 py-1 bg-upin-yellow hover:bg-upin-yellow/80 text-upin-black text-xs font-bold transition-colors"
+      className="neo-card-sm flex items-center gap-1 px-2.5 py-1 bg-[#FFD93D] hover:bg-[#FFD93D]/80 text-[#111] text-xs font-bold transition-colors"
     >
       {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
       {copied ? "Tersalin!" : "Salin"}
@@ -271,7 +256,7 @@ function CopyButton({ text }: { text: string }) {
 
 function SkeletonCard() {
   return (
-    <div className="neo-card bg-upin-white p-6 space-y-4">
+    <div className="neo-card bg-white p-6 space-y-4">
       <div className="qr-shimmer h-6 w-3/4 rounded-lg" />
       <div className="qr-shimmer h-4 w-1/2 rounded-lg" />
       <div className="qr-shimmer h-48 w-48 mx-auto rounded-xl" />
@@ -287,28 +272,31 @@ function SkeletonCard() {
 
 function Header() {
   return (
-    <header className="sticky top-0 z-40 glass border-b-3 border-upin-black">
+    <header className="sticky top-0 z-40 glass border-b-[3px] border-[#111]">
       <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl border-2 border-upin-black bg-upin-yellow flex items-center justify-center overflow-hidden shadow-[2px_2px_0px_#111]">
+          <div className="w-10 h-10 rounded-xl border-2 border-[#111] bg-[#FFD93D] flex items-center justify-center overflow-hidden shadow-[2px_2px_0px_#111]">
             <img
               src="/upinpay-logo.png"
               alt="UpinPay Logo"
               className="w-full h-full object-cover"
               onError={(e) => {
-                (e.target as HTMLImageElement).style.display = "none";
-                (e.target as HTMLImageElement).parentElement!.innerHTML = '<span class="font-baloo text-lg font-bold">U</span>';
+                const target = e.target as HTMLImageElement;
+                target.style.display = "none";
+                if (target.parentElement) {
+                  target.parentElement.innerHTML = '<span class="font-baloo text-lg font-bold text-[#111]">U</span>';
+                }
               }}
             />
           </div>
           <div>
-            <h1 className="font-baloo text-xl font-bold text-upin-black leading-tight">UpinPay</h1>
-            <p className="text-[10px] font-poppins text-muted-foreground leading-tight">Payment Gateway</p>
+            <h1 className="font-baloo text-xl font-bold text-[#111] leading-tight">UpinPay</h1>
+            <p className="text-[10px] font-poppins text-gray-500 leading-tight">Payment Gateway</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 neo-card-sm bg-upin-green/10 px-2.5 py-1.5">
-          <Shield className="w-3.5 h-3.5 text-upin-green" />
-          <span className="text-[10px] font-bold text-upin-green">Aman & Terpercaya</span>
+        <div className="flex items-center gap-1.5 neo-card-sm bg-[#4CAF50]/10 px-2.5 py-1.5">
+          <Shield className="w-3.5 h-3.5 text-[#4CAF50]" />
+          <span className="text-[10px] font-bold text-[#4CAF50]">Aman & Terpercaya</span>
         </div>
       </div>
     </header>
@@ -325,7 +313,7 @@ function Hero() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className="relative overflow-hidden bg-gradient-to-br from-upin-yellow via-upin-yellow to-upin-cream border-b-3 border-upin-black"
+      className="relative overflow-hidden bg-gradient-to-br from-[#FFD93D] via-[#FFD93D] to-[#FFF6E9] border-b-[3px] border-[#111]"
     >
       {/* Decorative elements */}
       <div className="absolute top-2 right-4 text-4xl opacity-20 animate-float">💰</div>
@@ -339,26 +327,29 @@ function Hero() {
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         >
-          <div className="w-28 h-28 rounded-2xl border-3 border-upin-black bg-upin-white overflow-hidden shadow-[4px_4px_0px_#111]">
+          <div className="w-28 h-28 rounded-2xl border-[3px] border-[#111] bg-white overflow-hidden shadow-[4px_4px_0px_#111]">
             <img
               src="/mascot.png"
               alt="UpinPay Mascot"
               className="w-full h-full object-cover"
               onError={(e) => {
-                (e.target as HTMLImageElement).style.display = "none";
-                (e.target as HTMLImageElement).parentElement!.innerHTML = '<span class="text-5xl flex items-center justify-center h-full">👦🏻</span>';
+                const target = e.target as HTMLImageElement;
+                target.style.display = "none";
+                if (target.parentElement) {
+                  target.parentElement.innerHTML = '<span class="text-5xl flex items-center justify-center h-full">👦🏻</span>';
+                }
               }}
             />
           </div>
-          <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-upin-green border-2 border-upin-black flex items-center justify-center">
+          <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-[#4CAF50] border-2 border-[#111] flex items-center justify-center">
             <Sparkles className="w-3 h-3 text-white" />
           </div>
         </motion.div>
 
-        <h2 className="font-baloo text-2xl sm:text-3xl font-bold text-upin-black mb-1">
+        <h2 className="font-baloo text-2xl sm:text-3xl font-bold text-[#111] mb-1">
           Bayar Apa-Apa, Senang Je! 🎉
         </h2>
-        <p className="font-poppins text-sm text-upin-black/70 max-w-xs">
+        <p className="font-poppins text-sm text-[#111]/70 max-w-xs">
           Payment gateway terpercaya dengan QRIS. Bayar mudah, cepat, dan aman!
         </p>
       </div>
@@ -407,19 +398,23 @@ function PaymentForm() {
 
       setStatus("loading");
 
+      // For ALL methods, we generate QRIS (useQris=true) because
+      // Cashify monitors notifications from the e-wallet apps.
+      // The selected method determines which app to monitor.
+      const isQrisMethod = selectedMethod === "QRIS";
+
       const response = await fetch("/api/payment/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           version: qrisVersion,
-          qr_id: process.env.NEXT_PUBLIC_CASHIFY_QR_ID,
           amount: finalAmount,
           useUniqueCode: true,
           packageIds: ["com.orderkuota.app"],
           expiredInMinutes: 15,
           qrType: qrisType,
-          paymentMethod: selectedMethod === "QRIS" ? "qris" : "ewallet",
-          useQris: selectedMethod === "QRIS",
+          paymentMethod: isQrisMethod ? "qris" : "ewallet",
+          useQris: true, // Always generate QRIS for scanning
         }),
       });
 
@@ -467,15 +462,15 @@ function PaymentForm() {
       className="max-w-lg mx-auto px-4 py-6 space-y-5"
     >
       {/* QRIS Version Selector */}
-      <div className="neo-card bg-upin-white p-4">
+      <div className="neo-card bg-white p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-upin-yellow" />
-            <span className="font-baloo text-sm font-bold text-upin-black">Versi QRIS</span>
+            <Zap className="w-4 h-4 text-[#FFD93D]" />
+            <span className="font-baloo text-sm font-bold text-[#111]">Versi QRIS</span>
           </div>
           <button
             onClick={() => setShowVersionSelect(!showVersionSelect)}
-            className="neo-card-sm flex items-center gap-1.5 px-3 py-1.5 bg-upin-yellow text-upin-black text-xs font-bold"
+            className="neo-card-sm flex items-center gap-1.5 px-3 py-1.5 bg-[#FFD93D] text-[#111] text-xs font-bold"
           >
             {qrisVersion.toUpperCase()} <ChevronDown className="w-3 h-3" />
           </button>
@@ -488,11 +483,11 @@ function PaymentForm() {
               exit={{ height: 0, opacity: 0 }}
               className="overflow-hidden"
             >
-              <div className="flex gap-2 pt-2 border-t-2 border-upin-black/10">
+              <div className="flex gap-2 pt-2 border-t-2 border-[#111]/10">
                 <button
                   onClick={() => { setQrisVersion("v1"); setShowVersionSelect(false); }}
                   className={`flex-1 neo-card-sm px-3 py-2 text-center text-xs font-bold transition-all ${
-                    qrisVersion === "v1" ? "bg-upin-green text-white" : "bg-upin-cream text-upin-black"
+                    qrisVersion === "v1" ? "bg-[#4CAF50] text-white" : "bg-[#FFF6E9] text-[#111]"
                   }`}
                 >
                   V1 (Simple)
@@ -500,7 +495,7 @@ function PaymentForm() {
                 <button
                   onClick={() => { setQrisVersion("v2"); setShowVersionSelect(false); }}
                   className={`flex-1 neo-card-sm px-3 py-2 text-center text-xs font-bold transition-all ${
-                    qrisVersion === "v2" ? "bg-upin-green text-white" : "bg-upin-cream text-upin-black"
+                    qrisVersion === "v2" ? "bg-[#4CAF50] text-white" : "bg-[#FFF6E9] text-[#111]"
                   }`}
                 >
                   V2 (Advanced)
@@ -511,7 +506,7 @@ function PaymentForm() {
                   <button
                     onClick={() => setQrisType("dynamic")}
                     className={`flex-1 neo-card-sm px-3 py-2 text-center text-xs font-bold transition-all ${
-                      qrisType === "dynamic" ? "bg-upin-blue text-white" : "bg-upin-cream text-upin-black"
+                      qrisType === "dynamic" ? "bg-[#3B82F6] text-white" : "bg-[#FFF6E9] text-[#111]"
                     }`}
                   >
                     Dynamic
@@ -519,7 +514,7 @@ function PaymentForm() {
                   <button
                     onClick={() => setQrisType("static")}
                     className={`flex-1 neo-card-sm px-3 py-2 text-center text-xs font-bold transition-all ${
-                      qrisType === "static" ? "bg-upin-blue text-white" : "bg-upin-cream text-upin-black"
+                      qrisType === "static" ? "bg-[#3B82F6] text-white" : "bg-[#FFF6E9] text-[#111]"
                     }`}
                   >
                     Static
@@ -532,10 +527,10 @@ function PaymentForm() {
       </div>
 
       {/* Amount Selection */}
-      <div className="neo-card bg-upin-white p-4">
+      <div className="neo-card bg-white p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Banknote className="w-4 h-4 text-upin-green" />
-          <span className="font-baloo text-sm font-bold text-upin-black">Nominal Pembayaran</span>
+          <Banknote className="w-4 h-4 text-[#4CAF50]" />
+          <span className="font-baloo text-sm font-bold text-[#111]">Nominal Pembayaran</span>
         </div>
         <div className="grid grid-cols-3 gap-2 mb-3">
           {QUICK_AMOUNTS.map((amt) => (
@@ -544,8 +539,8 @@ function PaymentForm() {
               onClick={() => { setAmount(amt); setCustomAmount(""); }}
               className={`neo-card-sm px-2 py-2 text-center text-xs font-bold transition-all ${
                 amount === amt && !customAmount
-                  ? "bg-upin-yellow text-upin-black"
-                  : "bg-upin-cream text-upin-black hover:bg-upin-yellow/50"
+                  ? "bg-[#FFD93D] text-[#111]"
+                  : "bg-[#FFF6E9] text-[#111] hover:bg-[#FFD93D]/50"
               }`}
             >
               {formatCurrency(amt)}
@@ -553,7 +548,7 @@ function PaymentForm() {
           ))}
         </div>
         <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-upin-black">Rp</span>
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#111]">Rp</span>
           <input
             type="number"
             placeholder="Atau masukkan nominal lain..."
@@ -562,48 +557,48 @@ function PaymentForm() {
               setCustomAmount(e.target.value);
               if (e.target.value) setAmount(0);
             }}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-upin-black bg-upin-cream/50 font-poppins text-sm font-medium text-upin-black placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-upin-yellow focus:border-upin-yellow"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-[#111] bg-[#FFF6E9]/50 font-poppins text-sm font-medium text-[#111] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D] focus:border-[#FFD93D]"
           />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-1.5 font-poppins">
+        <p className="text-[10px] text-gray-400 mt-1.5 font-poppins">
           * Minimal Rp 1.000 • Maksimal Rp 10.000.000
         </p>
       </div>
 
       {/* Customer Info */}
-      <div className="neo-card bg-upin-white p-4 space-y-3">
+      <div className="neo-card bg-white p-4 space-y-3">
         <div className="flex items-center gap-2 mb-1">
-          <CreditCard className="w-4 h-4 text-upin-blue" />
-          <span className="font-baloo text-sm font-bold text-upin-black">Info Pembayar</span>
+          <CreditCard className="w-4 h-4 text-[#3B82F6]" />
+          <span className="font-baloo text-sm font-bold text-[#111]">Info Pembayar</span>
         </div>
         <input
           type="text"
           placeholder="Nama Produk"
           value={customerInfo.productName}
           onChange={(e) => setCustomerInfo({ productName: e.target.value })}
-          className="w-full px-4 py-2.5 rounded-xl border-2 border-upin-black bg-upin-cream/50 font-poppins text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-upin-yellow"
+          className="w-full px-4 py-2.5 rounded-xl border-2 border-[#111] bg-[#FFF6E9]/50 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D]"
         />
         <input
           type="tel"
           placeholder="No. WhatsApp (opsional)"
           value={customerInfo.phone}
           onChange={(e) => setCustomerInfo({ phone: e.target.value })}
-          className="w-full px-4 py-2.5 rounded-xl border-2 border-upin-black bg-upin-cream/50 font-poppins text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-upin-yellow"
+          className="w-full px-4 py-2.5 rounded-xl border-2 border-[#111] bg-[#FFF6E9]/50 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D]"
         />
         <input
           type="email"
           placeholder="Email (opsional)"
           value={customerInfo.email}
           onChange={(e) => setCustomerInfo({ email: e.target.value })}
-          className="w-full px-4 py-2.5 rounded-xl border-2 border-upin-black bg-upin-cream/50 font-poppins text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-upin-yellow"
+          className="w-full px-4 py-2.5 rounded-xl border-2 border-[#111] bg-[#FFF6E9]/50 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D]"
         />
       </div>
 
       {/* Payment Method Grid */}
-      <div className="neo-card bg-upin-white p-4">
+      <div className="neo-card bg-white p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Smartphone className="w-4 h-4 text-upin-blue" />
-          <span className="font-baloo text-sm font-bold text-upin-black">Metode Pembayaran</span>
+          <Smartphone className="w-4 h-4 text-[#3B82F6]" />
+          <span className="font-baloo text-sm font-bold text-[#111]">Metode Pembayaran</span>
         </div>
         <div className="grid grid-cols-4 gap-2">
           {PAYMENT_METHODS.map((method) => {
@@ -614,12 +609,12 @@ function PaymentForm() {
                 onClick={() => setSelectedMethod(method.id)}
                 className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 transition-all ${
                   selectedMethod === method.id
-                    ? "border-upin-black bg-upin-yellow shadow-[2px_2px_0px_#111] scale-105"
-                    : "border-upin-black/20 bg-upin-cream/50 hover:bg-upin-yellow/30 hover:border-upin-black/40"
+                    ? "border-[#111] bg-[#FFD93D] shadow-[2px_2px_0px_#111] scale-105"
+                    : "border-[#111]/20 bg-[#FFF6E9]/50 hover:bg-[#FFD93D]/30 hover:border-[#111]/40"
                 }`}
               >
                 <Icon className="w-5 h-5" style={{ color: method.color }} />
-                <span className="text-[9px] font-bold text-upin-black leading-tight text-center">{method.name}</span>
+                <span className="text-[9px] font-bold text-[#111] leading-tight text-center">{method.name}</span>
               </button>
             );
           })}
@@ -632,7 +627,7 @@ function PaymentForm() {
         whileTap={{ scale: 0.98 }}
         onClick={handleGeneratePayment}
         disabled={isLoading}
-        className="w-full neo-btn bg-gradient-to-r from-upin-green to-emerald-500 text-white py-4 font-baloo text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full neo-btn bg-gradient-to-r from-[#4CAF50] to-emerald-500 text-white py-4 font-baloo text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {isLoading ? (
           <>
@@ -666,9 +661,13 @@ function PaymentDetail() {
     setIsPolling,
   } = useUpinPayStore();
 
-  const qrRef = useRef<HTMLDivElement>(null);
+  const qrCanvasRef = useRef<HTMLDivElement>(null);
   const [isChecking, setIsChecking] = useState(false);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Calculate expiredAt if not provided by API
+  const expiredAt = paymentData?.expiredAt || 
+    new Date(Date.now() + (paymentData?.expiredInMinutes || 15) * 60 * 1000).toISOString();
 
   // Auto polling
   useEffect(() => {
@@ -693,7 +692,6 @@ function PaymentDetail() {
           setView("success");
           setIsPolling(false);
 
-          // Telegram notification for success
           try {
             await fetch("/api/telegram/notify", {
               method: "POST",
@@ -708,9 +706,7 @@ function PaymentDetail() {
                 productName: customerInfo.productName,
               }),
             });
-          } catch {
-            // Silent
-          }
+          } catch { /* Silent */ }
 
           if (pollingRef.current) clearInterval(pollingRef.current);
         } else if (data.data?.status === "expired" || data.data?.status === "cancel") {
@@ -718,7 +714,6 @@ function PaymentDetail() {
           setView("expired");
           setIsPolling(false);
 
-          // Telegram notification for expired
           try {
             await fetch("/api/telegram/notify", {
               method: "POST",
@@ -733,9 +728,7 @@ function PaymentDetail() {
                 productName: customerInfo.productName,
               }),
             });
-          } catch {
-            // Silent
-          }
+          } catch { /* Silent */ }
 
           if (pollingRef.current) clearInterval(pollingRef.current);
         }
@@ -744,9 +737,7 @@ function PaymentDetail() {
       }
     };
 
-    // Poll every 3 seconds
     pollingRef.current = setInterval(poll, 3000);
-    // Initial check
     poll();
 
     return () => {
@@ -783,75 +774,68 @@ function PaymentDetail() {
   };
 
   const handleDownloadQR = () => {
-    if (!qrRef.current || !paymentData?.qr_string) return;
+    if (!qrCanvasRef.current) return;
 
-    const svgElement = qrRef.current.querySelector("svg");
-    if (!svgElement) return;
+    // Find the canvas element rendered by QRCodeCanvas
+    const canvas = qrCanvasRef.current.querySelector("canvas");
+    if (!canvas) return;
 
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
+    // Create a larger canvas with header/footer
+    const finalCanvas = document.createElement("canvas");
+    const ctx = finalCanvas.getContext("2d");
     if (!ctx) return;
 
-    canvas.width = 500;
-    canvas.height = 600;
+    finalCanvas.width = 500;
+    finalCanvas.height = 600;
 
     // Background
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
 
     // Border
     ctx.strokeStyle = "#111111";
     ctx.lineWidth = 4;
-    ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+    ctx.strokeRect(2, 2, finalCanvas.width - 4, finalCanvas.height - 4);
 
     // Header
     ctx.fillStyle = "#FFD93D";
-    ctx.fillRect(10, 10, canvas.width - 20, 50);
+    ctx.fillRect(10, 10, finalCanvas.width - 20, 50);
     ctx.fillStyle = "#111111";
     ctx.font = "bold 24px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("UpinPay - QRIS Payment", canvas.width / 2, 42);
+    ctx.fillText("UpinPay - QRIS Payment", finalCanvas.width / 2, 42);
 
-    // QR Code from SVG
-    const svgData = new XMLSerializer().serializeToString(svgElement);
-    const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(svgBlob);
-    const img = new Image();
+    // QR Code from canvas
+    const qrSize = 350;
+    const qrX = (finalCanvas.width - qrSize) / 2;
+    const qrY = 80;
+    ctx.drawImage(canvas, qrX, qrY, qrSize, qrSize);
 
-    img.onload = () => {
-      const qrSize = 350;
-      const qrX = (canvas.width - qrSize) / 2;
-      const qrY = 80;
-      ctx.drawImage(img, qrX, qrY, qrSize, qrSize);
+    // Amount
+    ctx.fillStyle = "#111111";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(formatCurrency(paymentData!.totalAmount), finalCanvas.width / 2, 460);
 
-      // Amount
-      ctx.fillStyle = "#111111";
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText(formatCurrency(paymentData.totalAmount), canvas.width / 2, 460);
+    // Transaction ID
+    ctx.font = "14px sans-serif";
+    ctx.fillStyle = "#666666";
+    ctx.fillText(`ID: ${paymentData!.transactionId}`, finalCanvas.width / 2, 490);
 
-      // Transaction ID
-      ctx.font = "14px sans-serif";
-      ctx.fillStyle = "#666666";
-      ctx.fillText(`ID: ${paymentData.transactionId}`, canvas.width / 2, 490);
+    // Footer
+    ctx.fillStyle = "#4CAF50";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText("Powered by UpinPay • Aman & Terpercaya", finalCanvas.width / 2, 570);
 
-      // Footer
-      ctx.fillStyle = "#4CAF50";
-      ctx.font = "bold 12px sans-serif";
-      ctx.fillText("Powered by UpinPay • Aman & Terpercaya", canvas.width / 2, 570);
-
-      // Download
-      const link = document.createElement("a");
-      link.download = `UpinPay-QRIS-${paymentData.transactionId.slice(0, 8)}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-
-      URL.revokeObjectURL(url);
-    };
-
-    img.src = url;
+    // Download
+    const link = document.createElement("a");
+    link.download = `UpinPay-QRIS-${paymentData!.transactionId.slice(0, 8)}.png`;
+    link.href = finalCanvas.toDataURL("image/png");
+    link.click();
   };
 
   if (!paymentData) return <SkeletonCard />;
+
+  const hasQrString = !!paymentData.qr_string;
 
   return (
     <motion.section
@@ -863,80 +847,85 @@ function PaymentDetail() {
       {/* Back button */}
       <button
         onClick={() => useUpinPayStore.getState().reset()}
-        className="flex items-center gap-1.5 text-upin-black font-poppins text-sm font-semibold hover:text-upin-green transition-colors"
+        className="flex items-center gap-1.5 text-[#111] font-poppins text-sm font-semibold hover:text-[#4CAF50] transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Kembali
       </button>
 
       {/* Payment Detail Card */}
-      <div className="neo-card bg-upin-white p-5 space-y-4">
+      <div className="neo-card bg-white p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-baloo text-lg font-bold text-upin-black">Detail Pembayaran</h3>
+          <h3 className="font-baloo text-lg font-bold text-[#111]">Detail Pembayaran</h3>
           <StatusBadge status={status === "loading" ? "pending" : status} />
         </div>
 
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between py-2 border-b border-upin-black/10">
-            <span className="font-poppins text-xs text-muted-foreground">Produk</span>
-            <span className="font-poppins text-sm font-semibold text-upin-black">
+          <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
+            <span className="font-poppins text-xs text-gray-500">Produk</span>
+            <span className="font-poppins text-sm font-semibold text-[#111]">
               {customerInfo.productName || "Pembayaran Digital"}
             </span>
           </div>
-          <div className="flex items-center justify-between py-2 border-b border-upin-black/10">
-            <span className="font-poppins text-xs text-muted-foreground">Nominal</span>
-            <span className="font-poppins text-sm font-semibold text-upin-black">
+          <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
+            <span className="font-poppins text-xs text-gray-500">Nominal</span>
+            <span className="font-poppins text-sm font-semibold text-[#111]">
               {formatCurrency(paymentData.totalAmount)}
             </span>
           </div>
           {paymentData.useUniqueCode && paymentData.uniqueNominal > 0 && (
-            <div className="flex items-center justify-between py-2 border-b border-upin-black/10">
-              <span className="font-poppins text-xs text-muted-foreground">Kode Unik</span>
-              <span className="font-poppins text-sm font-semibold text-upin-green">+{formatCurrency(paymentData.uniqueNominal)}</span>
+            <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
+              <span className="font-poppins text-xs text-gray-500">Kode Unik</span>
+              <span className="font-poppins text-sm font-semibold text-[#4CAF50]">+{formatCurrency(paymentData.uniqueNominal)}</span>
             </div>
           )}
-          <div className="flex items-center justify-between py-2 border-b border-upin-black/10">
-            <span className="font-poppins text-xs text-muted-foreground">Transaction ID</span>
+          <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
+            <span className="font-poppins text-xs text-gray-500">Transaction ID</span>
             <div className="flex items-center gap-1.5">
-              <span className="font-poppins text-xs font-mono font-semibold text-upin-black max-w-[140px] truncate">
+              <span className="font-poppins text-xs font-mono font-semibold text-[#111] max-w-[140px] truncate">
                 {paymentData.transactionId}
               </span>
               <CopyButton text={paymentData.transactionId} />
             </div>
           </div>
-          <div className="flex items-center justify-between py-2 border-b border-upin-black/10">
-            <span className="font-poppins text-xs text-muted-foreground">Metode</span>
-            <span className="font-poppins text-sm font-semibold text-upin-black">{selectedMethod}</span>
+          <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
+            <span className="font-poppins text-xs text-gray-500">Metode</span>
+            <span className="font-poppins text-sm font-semibold text-[#111]">{selectedMethod}</span>
           </div>
         </div>
 
         {/* Countdown Timer */}
-        {paymentData.expiredAt && <CountdownTimer expiredAt={paymentData.expiredAt} />}
+        <CountdownTimer expiredAt={expiredAt} />
       </div>
 
-      {/* QRIS Section */}
-      {paymentData.qr_string && paymentData.useQris && (
+      {/* QRIS Section - ALWAYS show if qr_string exists */}
+      {hasQrString && (
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="neo-card bg-upin-white p-5"
+          className="neo-card bg-white p-5"
         >
           <div className="text-center mb-4">
-            <h3 className="font-baloo text-lg font-bold text-upin-black mb-1">
+            <h3 className="font-baloo text-lg font-bold text-[#111] mb-1">
               Scan QRIS untuk Bayar
             </h3>
-            <p className="font-poppins text-xs text-muted-foreground">
+            <p className="font-poppins text-xs text-gray-500">
               Buka aplikasi e-wallet kamu, scan QR di bawah ini
             </p>
+            {selectedMethod !== "QRIS" && (
+              <p className="font-poppins text-xs text-[#3B82F6] font-semibold mt-1">
+                💡 Bayar pakai {selectedMethod} — scan QR ini dari aplikasi {selectedMethod}
+              </p>
+            )}
           </div>
 
-          {/* QR Code */}
+          {/* QR Code - Using QRCodeCanvas for reliable rendering */}
           <div
-            ref={qrRef}
-            className="mx-auto w-fit p-4 rounded-2xl border-3 border-upin-black bg-upin-cream/50 shadow-[3px_3px_0px_#111] mb-4"
+            ref={qrCanvasRef}
+            className="mx-auto w-fit p-4 rounded-2xl border-[3px] border-[#111] bg-[#FFF6E9]/50 shadow-[3px_3px_0px_#111] mb-4"
           >
-            <QRCodeSVG
+            <QRCodeCanvas
               value={paymentData.qr_string}
               size={220}
               level="H"
@@ -948,16 +937,16 @@ function PaymentDetail() {
 
           {/* Amount Display */}
           <div className="text-center mb-4">
-            <p className="font-poppins text-xs text-muted-foreground mb-1">Total Bayar</p>
-            <p className="font-baloo text-2xl font-bold text-upin-green">
+            <p className="font-poppins text-xs text-gray-500 mb-1">Total Bayar</p>
+            <p className="font-baloo text-2xl font-bold text-[#4CAF50]">
               {formatCurrency(paymentData.totalAmount)}
             </p>
           </div>
 
           {/* Transaction ID display */}
           <div className="flex items-center justify-center gap-2 mb-4">
-            <span className="font-poppins text-xs text-muted-foreground">ID:</span>
-            <span className="font-mono text-xs font-semibold text-upin-black">
+            <span className="font-poppins text-xs text-gray-500">ID:</span>
+            <span className="font-mono text-xs font-semibold text-[#111]">
               {paymentData.transactionId}
             </span>
             <CopyButton text={paymentData.transactionId} />
@@ -969,7 +958,7 @@ function PaymentDetail() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleDownloadQR}
-              className="w-full neo-btn bg-gradient-to-r from-upin-yellow to-amber-400 text-upin-black py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2"
+              className="w-full neo-btn bg-gradient-to-r from-[#FFD93D] to-amber-400 text-[#111] py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2"
             >
               <Download className="w-4 h-4" />
               DOWNLOAD QRIS
@@ -980,7 +969,7 @@ function PaymentDetail() {
               whileTap={{ scale: 0.98 }}
               onClick={handleCheckStatus}
               disabled={isChecking}
-              className="w-full neo-btn bg-gradient-to-r from-upin-blue to-blue-600 text-white py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full neo-btn bg-gradient-to-r from-[#3B82F6] to-blue-600 text-white py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {isChecking ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -993,40 +982,44 @@ function PaymentDetail() {
 
           {/* Polling indicator */}
           {isPolling && (
-            <div className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="w-3 h-3 animate-spin text-upin-green" />
+            <div className="mt-3 flex items-center justify-center gap-2 text-xs text-gray-400">
+              <Loader2 className="w-3 h-3 animate-spin text-[#4CAF50]" />
               <span>Auto-checking status setiap 3 detik...</span>
             </div>
           )}
         </motion.div>
       )}
 
-      {/* Payment Instructions for E-Wallet */}
-      {(!paymentData.useQris || selectedMethod !== "QRIS") && (
+      {/* E-Wallet Payment Instructions */}
+      {selectedMethod !== "QRIS" && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="neo-card bg-upin-white p-5"
+          className="neo-card bg-white p-5"
         >
-          <h3 className="font-baloo text-lg font-bold text-upin-black mb-3">
-            Cara Pembayaran {selectedMethod}
+          <h3 className="font-baloo text-lg font-bold text-[#111] mb-3">
+            Cara Bayar pakai {selectedMethod}
           </h3>
-          <div className="space-y-2 font-poppins text-xs text-upin-black/80">
+          <div className="space-y-2 font-poppins text-xs text-[#111]/80">
             <div className="flex items-start gap-2">
-              <span className="w-5 h-5 rounded-full bg-upin-yellow border border-upin-black flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
-              <span>Buka aplikasi {selectedMethod} di HP kamu</span>
+              <span className="w-5 h-5 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
+              <span>Buka aplikasi <strong>{selectedMethod}</strong> di HP kamu</span>
             </div>
             <div className="flex items-start gap-2">
-              <span className="w-5 h-5 rounded-full bg-upin-yellow border border-upin-black flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
-              <span>Transfer ke nomor yang tersedia di aplikasi</span>
+              <span className="w-5 h-5 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
+              <span>Pilih menu <strong>Scan QR</strong> atau <strong>Pay</strong></span>
             </div>
             <div className="flex items-start gap-2">
-              <span className="w-5 h-5 rounded-full bg-upin-yellow border border-upin-black flex items-center justify-center text-[10px] font-bold shrink-0">3</span>
+              <span className="w-5 h-5 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[10px] font-bold shrink-0">3</span>
+              <span>Scan QR code di atas ini</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="w-5 h-5 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[10px] font-bold shrink-0">4</span>
               <span>Pastikan nominal sesuai: <strong>{formatCurrency(paymentData.totalAmount)}</strong></span>
             </div>
             <div className="flex items-start gap-2">
-              <span className="w-5 h-5 rounded-full bg-upin-green border border-upin-black flex items-center justify-center text-[10px] font-bold text-white shrink-0">4</span>
-              <span>Status akan update otomatis setelah pembayaran berhasil</span>
+              <span className="w-5 h-5 rounded-full bg-[#4CAF50] border border-[#111] flex items-center justify-center text-[10px] font-bold text-white shrink-0">5</span>
+              <span>Konfirmasi pembayaran — status akan update otomatis!</span>
             </div>
           </div>
         </motion.div>
@@ -1054,10 +1047,10 @@ function SuccessPage() {
       const gainNode = audioContext.createGain();
       oscillator.connect(gainNode);
       gainNode.connect(audioContext.destination);
-      oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
-      oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
-      oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
-      oscillator.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.3); // C6
+      oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+      oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+      oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+      oscillator.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.3);
       gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
       gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
       oscillator.start(audioContext.currentTime);
@@ -1089,7 +1082,7 @@ function SuccessPage() {
           className="flex flex-col items-center mb-6"
         >
           <div className="relative">
-            <div className="w-24 h-24 rounded-full bg-upin-green border-4 border-upin-black flex items-center justify-center animate-glow">
+            <div className="w-24 h-24 rounded-full bg-[#4CAF50] border-4 border-[#111] flex items-center justify-center animate-glow">
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -1098,15 +1091,14 @@ function SuccessPage() {
                 <CheckCircle2 className="w-12 h-12 text-white" />
               </motion.div>
             </div>
-            {/* Pulse ring */}
-            <div className="absolute inset-0 rounded-full border-4 border-upin-green animate-pulse-ring" />
+            <div className="absolute inset-0 rounded-full border-4 border-[#4CAF50] animate-pulse-ring" />
           </div>
 
           <motion.h2
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.6 }}
-            className="font-baloo text-2xl sm:text-3xl font-bold text-upin-green mt-4 text-center"
+            className="font-baloo text-2xl sm:text-3xl font-bold text-[#4CAF50] mt-4 text-center"
           >
             PEMBAYARAN BERHASIL! 🎉
           </motion.h2>
@@ -1114,7 +1106,7 @@ function SuccessPage() {
             initial={{ y: 10, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.8 }}
-            className="font-poppins text-sm text-muted-foreground text-center mt-1"
+            className="font-poppins text-sm text-gray-500 text-center mt-1"
           >
             Transaksi kamu telah berhasil diproses
           </motion.p>
@@ -1126,39 +1118,39 @@ function SuccessPage() {
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.9 }}
-            className="neo-card bg-upin-white p-5 space-y-3 mb-6"
+            className="neo-card bg-white p-5 space-y-3 mb-6"
           >
-            <h3 className="font-baloo text-lg font-bold text-upin-black border-b-2 border-upin-black/10 pb-2">
+            <h3 className="font-baloo text-lg font-bold text-[#111] border-b-2 border-[#111]/10 pb-2">
               Detail Transaksi
             </h3>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between py-1.5">
-                <span className="font-poppins text-xs text-muted-foreground">Nominal</span>
-                <span className="font-poppins text-sm font-bold text-upin-black">
+                <span className="font-poppins text-xs text-gray-500">Nominal</span>
+                <span className="font-poppins text-sm font-bold text-[#111]">
                   {formatCurrency(paymentData.totalAmount)}
                 </span>
               </div>
               <div className="flex items-center justify-between py-1.5">
-                <span className="font-poppins text-xs text-muted-foreground">Transaction ID</span>
+                <span className="font-poppins text-xs text-gray-500">Transaction ID</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-semibold text-upin-black">
+                  <span className="font-mono text-xs font-semibold text-[#111]">
                     {paymentData.transactionId.slice(0, 16)}...
                   </span>
                   <CopyButton text={paymentData.transactionId} />
                 </div>
               </div>
               <div className="flex items-center justify-between py-1.5">
-                <span className="font-poppins text-xs text-muted-foreground">Metode</span>
-                <span className="font-poppins text-sm font-semibold text-upin-black">{selectedMethod}</span>
+                <span className="font-poppins text-xs text-gray-500">Metode</span>
+                <span className="font-poppins text-sm font-semibold text-[#111]">{selectedMethod}</span>
               </div>
               <div className="flex items-center justify-between py-1.5">
-                <span className="font-poppins text-xs text-muted-foreground">Waktu</span>
-                <span className="font-poppins text-xs font-semibold text-upin-black">
+                <span className="font-poppins text-xs text-gray-500">Waktu</span>
+                <span className="font-poppins text-xs font-semibold text-[#111]">
                   {new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}
                 </span>
               </div>
               <div className="flex items-center justify-between py-1.5">
-                <span className="font-poppins text-xs text-muted-foreground">Status</span>
+                <span className="font-poppins text-xs text-gray-500">Status</span>
                 <StatusBadge status="success" />
               </div>
             </div>
@@ -1190,7 +1182,7 @@ function SuccessPage() {
             rel="noopener noreferrer"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full neo-btn bg-gradient-to-r from-upin-blue to-blue-600 text-white py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2 no-underline"
+            className="w-full neo-btn bg-gradient-to-r from-[#3B82F6] to-blue-600 text-white py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2 no-underline"
           >
             <Users className="w-5 h-5" />
             GABUNG SALURAN
@@ -1200,7 +1192,7 @@ function SuccessPage() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => useUpinPayStore.getState().reset()}
-            className="w-full neo-btn bg-upin-cream text-upin-black py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2"
+            className="w-full neo-btn bg-[#FFF6E9] text-[#111] py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             Buat Transaksi Baru
@@ -1229,34 +1221,34 @@ function ExpiredPage() {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          className="w-24 h-24 rounded-full bg-red-100 border-4 border-upin-black flex items-center justify-center mb-4"
+          className="w-24 h-24 rounded-full bg-red-100 border-4 border-[#111] flex items-center justify-center mb-4"
         >
           <XCircle className="w-12 h-12 text-red-500" />
         </motion.div>
         <h2 className="font-baloo text-2xl font-bold text-red-500 text-center">
           PEMBAYARAN EXPIRED ⌛
         </h2>
-        <p className="font-poppins text-sm text-muted-foreground text-center mt-1">
+        <p className="font-poppins text-sm text-gray-500 text-center mt-1">
           Waktu pembayaran telah habis
         </p>
       </div>
 
       {paymentData && (
-        <div className="neo-card bg-upin-white p-5 space-y-3 mb-6">
+        <div className="neo-card bg-white p-5 space-y-3 mb-6">
           <div className="flex items-center justify-between py-1.5">
-            <span className="font-poppins text-xs text-muted-foreground">Transaction ID</span>
-            <span className="font-mono text-xs font-semibold text-upin-black">
+            <span className="font-poppins text-xs text-gray-500">Transaction ID</span>
+            <span className="font-mono text-xs font-semibold text-[#111]">
               {paymentData.transactionId}
             </span>
           </div>
           <div className="flex items-center justify-between py-1.5">
-            <span className="font-poppins text-xs text-muted-foreground">Nominal</span>
-            <span className="font-poppins text-sm font-bold text-upin-black">
+            <span className="font-poppins text-xs text-gray-500">Nominal</span>
+            <span className="font-poppins text-sm font-bold text-[#111]">
               {formatCurrency(paymentData.totalAmount)}
             </span>
           </div>
           <div className="flex items-center justify-between py-1.5">
-            <span className="font-poppins text-xs text-muted-foreground">Status</span>
+            <span className="font-poppins text-xs text-gray-500">Status</span>
             <StatusBadge status="expired" />
           </div>
         </div>
@@ -1267,7 +1259,7 @@ function ExpiredPage() {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => useUpinPayStore.getState().reset()}
-          className="w-full neo-btn bg-gradient-to-r from-upin-yellow to-amber-400 text-upin-black py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2"
+          className="w-full neo-btn bg-gradient-to-r from-[#FFD93D] to-amber-400 text-[#111] py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2"
         >
           <RefreshCw className="w-5 h-5" />
           Coba Lagi
@@ -1295,11 +1287,11 @@ function ExpiredPage() {
 
 function Footer() {
   return (
-    <footer className="mt-auto bg-upin-black text-upin-white py-6 border-t-3 border-upin-yellow">
+    <footer className="mt-auto bg-[#111] text-white py-6 border-t-[3px] border-[#FFD93D]">
       <div className="max-w-lg mx-auto px-4 text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <div className="w-6 h-6 rounded-lg bg-upin-yellow flex items-center justify-center">
-            <span className="font-baloo text-xs font-bold text-upin-black">U</span>
+          <div className="w-6 h-6 rounded-lg bg-[#FFD93D] flex items-center justify-center">
+            <span className="font-baloo text-xs font-bold text-[#111]">U</span>
           </div>
           <span className="font-baloo text-sm font-bold">UpinPay</span>
         </div>
@@ -1346,19 +1338,16 @@ function ErrorBanner() {
    ============================================================ */
 
 export default function UpinPayPage() {
-  const { view, error } = useUpinPayStore();
+  const { view } = useUpinPayStore();
 
   return (
-    <div className="min-h-screen flex flex-col bg-upin-cream">
+    <div className="min-h-screen flex flex-col bg-[#FFF6E9]">
       <Header />
 
-      {/* Hero only shown on form view */}
       {view === "form" && <Hero />}
 
-      {/* Error Banner */}
       <ErrorBanner />
 
-      {/* Main Content */}
       <main className="flex-1">
         <AnimatePresence mode="wait">
           {view === "form" && (
