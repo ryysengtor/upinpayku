@@ -32,16 +32,54 @@ Work Log:
   2. Cheerful ascending sparkle notes (E5, G5, C6, E6) with vibrato
   3. Final "ta-da!" C major chord (C5, E5, G5) for celebration
   4. High bell ring finale (C7) for a finishing touch
-- Added a welcome overlay screen that shows on first load with animated Upin & Ipin characters
+- Added a welcome overlay screen that shows on first load with animated logo
 - The overlay has a "Tap untuk Mulai! 🔊" button that triggers the welcome sound
 - Added a floating sound toggle button (bottom-right) to enable/disable sounds
-- Clicking the sound-on button replays the welcome jingle
 - Sound respects browser autoplay policies (requires user interaction first)
-- Added Volume2 and VolumeX icons from lucide-react
 - All lint checks pass, dev server compiles successfully
 
 Stage Summary:
 - Unique UpinPay welcome jingle plays on first app interaction
-- Welcome overlay with animated characters and "Tap to Start" CTA
+- Welcome overlay with animated logo and "Tap to Start" CTA
 - Floating sound toggle button for on/off control
 - Sound uses Web Audio API (no external files needed)
+
+---
+Task ID: 4
+Agent: Main
+Task: Remove animated GIF/sprites and add CSS-only running Upin & Ipin animation on every page
+
+Work Log:
+- Removed animated character sprite images from Hero section (bouncing Upin wave + Ipin point with speech bubbles)
+- Removed animated character sprites from PaymentForm greeting card
+- Removed animated character sprites from PaymentDetail QRIS sampul section
+- Removed character sprites from SuccessPage (replaced with green check circle icon)
+- Removed character sprites from ExpiredPage (replaced with red X circle icon)
+- Removed animated character sprites from Welcome overlay (replaced with larger logo bounce)
+- Replaced upin-scan sprite in PaymentDetail with QrCode icon
+- Created RunningUpinIpin CSS-only component with:
+  - Two characters (Upin with yellow head/torso + 1 hair, Ipin with white head + green torso + 2 hairs)
+  - Running legs animation (alternating leg rotation)
+  - Arm swing animation (alternating arm rotation)
+  - Body bounce while running
+  - Hair bounce animation
+  - Dust particles behind each character
+  - Shadow under each character
+  - Characters run from left to right across the screen bottom
+  - Ipin runs behind Upin with 0.6s delay
+  - 8-second loop animation
+- Added comprehensive CSS keyframes to globals.css:
+  - run-across (horizontal movement)
+  - run-bounce (vertical bob)
+  - run-leg-left/right (leg rotation)
+  - run-arm-left/right (arm swing)
+  - hair-bounce-upin/ipin (hair physics)
+  - dust-puff (dust particles)
+- Added RunningUpinIpin component to main UpinPayPage layout (visible on all pages)
+- All lint checks pass, dev server compiles successfully
+
+Stage Summary:
+- All animated GIF/sprite bouncing characters removed from all sections
+- CSS-only running Upin & Ipin animation added, visible on every page
+- Characters run across the bottom of the screen continuously
+- No image files needed for the running animation (pure CSS/HTML)

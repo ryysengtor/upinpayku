@@ -543,3 +543,265 @@
   mix-blend-mode: multiply;
   filter: drop-shadow(2px 2px 1px rgba(0, 0, 0, 0.25)) grayscale(30%);
 }
+
+/* ============================================================
+   RUNNING UPIN & IPIN ANIMATION
+   ============================================================ */
+
+/* Characters run across the bottom of the screen */
+@keyframes run-across {
+  0% { transform: translateX(-120px); }
+  100% { transform: translateX(calc(100vw + 120px)); }
+}
+
+/* Running bounce - slight vertical bob while running */
+@keyframes run-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Left leg running */
+@keyframes run-leg-left {
+  0%, 100% { transform: rotate(-25deg); }
+  50% { transform: rotate(25deg); }
+}
+
+/* Right leg running */
+@keyframes run-leg-right {
+  0%, 100% { transform: rotate(25deg); }
+  50% { transform: rotate(-25deg); }
+}
+
+/* Left arm swing */
+@keyframes run-arm-left {
+  0%, 100% { transform: rotate(20deg); }
+  50% { transform: rotate(-20deg); }
+}
+
+/* Right arm swing */
+@keyframes run-arm-right {
+  0%, 100% { transform: rotate(-20deg); }
+  50% { transform: rotate(20deg); }
+}
+
+/* Hair bounce for Upin (1 strand) */
+@keyframes hair-bounce-upin {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* Hair bounce for Ipin (2 strands) */
+@keyframes hair-bounce-ipin {
+  0%, 100% { transform: rotate(3deg); }
+  50% { transform: rotate(-8deg); }
+}
+
+/* Running container - moves across screen */
+.running-character {
+  position: fixed;
+  bottom: 52px;
+  z-index: 45;
+  pointer-events: none;
+  animation: run-across 8s linear infinite;
+}
+
+.running-character-ipin {
+  animation: run-across 8s linear infinite;
+  animation-delay: 0.6s;
+}
+
+/* Character body parts */
+.runner-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: run-bounce 0.3s ease-in-out infinite;
+}
+
+.runner-head {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #111;
+  position: relative;
+  z-index: 2;
+}
+
+.runner-head-upin {
+  background: #FFD93D;
+}
+
+.runner-head-ipin {
+  background: #FFF6E9;
+}
+
+/* Upin's 1 hair */
+.runner-hair-upin {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 3px;
+  height: 10px;
+  background: #111;
+  border-radius: 2px;
+  transform-origin: bottom center;
+  animation: hair-bounce-upin 0.3s ease-in-out infinite;
+}
+
+/* Ipin's 2 hairs */
+.runner-hair-ipin {
+  position: absolute;
+  top: -6px;
+  width: 2px;
+  height: 8px;
+  background: #111;
+  border-radius: 2px;
+  transform-origin: bottom center;
+  animation: hair-bounce-ipin 0.3s ease-in-out infinite;
+}
+
+.runner-hair-ipin-left {
+  left: 6px;
+  transform: rotate(-15deg);
+}
+
+.runner-hair-ipin-right {
+  right: 6px;
+  transform: rotate(15deg);
+  animation-delay: 0.05s;
+}
+
+/* Eyes */
+.runner-eye {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #111;
+  border-radius: 50%;
+  top: 10px;
+}
+
+.runner-eye-left { left: 6px; }
+.runner-eye-right { right: 6px; }
+
+/* Mouth - smile */
+.runner-mouth {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 4px;
+  border-bottom: 2px solid #111;
+  border-radius: 0 0 4px 4px;
+}
+
+/* Torso */
+.runner-torso {
+  width: 16px;
+  height: 14px;
+  border-radius: 4px;
+  border: 2px solid #111;
+  margin-top: -2px;
+  z-index: 1;
+}
+
+.runner-torso-upin { background: #FFD93D; }
+.runner-torso-ipin { background: #4CAF50; }
+
+/* Arms container */
+.runner-arms {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 12px;
+  z-index: 0;
+}
+
+.runner-arm {
+  position: absolute;
+  width: 4px;
+  height: 12px;
+  background: #111;
+  border-radius: 2px;
+  transform-origin: top center;
+}
+
+.runner-arm-left {
+  left: 2px;
+  animation: run-arm-left 0.3s ease-in-out infinite;
+}
+
+.runner-arm-right {
+  right: 2px;
+  animation: run-arm-right 0.3s ease-in-out infinite;
+}
+
+/* Legs container */
+.runner-legs {
+  display: flex;
+  gap: 4px;
+  margin-top: -2px;
+  z-index: 0;
+}
+
+.runner-leg {
+  width: 4px;
+  height: 12px;
+  background: #111;
+  border-radius: 2px;
+  transform-origin: top center;
+}
+
+.runner-leg-left {
+  animation: run-leg-left 0.3s ease-in-out infinite;
+}
+
+.runner-leg-right {
+  animation: run-leg-right 0.3s ease-in-out infinite;
+}
+
+/* Shadow under character */
+.runner-shadow {
+  width: 28px;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  margin-top: 2px;
+}
+
+/* Dust particles behind runner */
+@keyframes dust-puff {
+  0% { opacity: 0.6; transform: scale(1) translateX(0); }
+  100% { opacity: 0; transform: scale(2) translateX(-10px) translateY(-5px); }
+}
+
+.runner-dust {
+  position: absolute;
+  bottom: 0;
+  right: -5px;
+  width: 6px;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  animation: dust-puff 0.4s ease-out infinite;
+}
+
+.runner-dust-2 {
+  animation-delay: 0.15s;
+  width: 4px;
+  height: 4px;
+  right: -3px;
+  bottom: 2px;
+}
+
+.runner-dust-3 {
+  animation-delay: 0.3s;
+  width: 5px;
+  height: 5px;
+  right: -8px;
+  bottom: 1px;
+}
