@@ -445,13 +445,11 @@ ${emoji} *UpinPay - Transaksi ${statusLabel}*
 \uD83C\uDFEA _Payment Gateway Terpercaya_
 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
 
-\uD83D\uDCE6 *Produk:* ${productName || "Pembayaran Digital"}
 \uD83D\uDCB0 *Nominal:* ${formatCurrency(amount)}
 \uD83C\uDD94 *Transaction ID:* \`${transactionId}\`
 \uD83D\uDCB3 *Metode:* ${paymentMethod || "QRIS V1"}
 ${customerName ? `\uD83D\uDC64 *Nama:* ${customerName}` : ""}
 ${customerPhone ? `\uD83D\uDCF1 *WhatsApp:* ${customerPhone}` : ""}
-${customerEmail ? `\uD83D\uDCE7 *Email:* ${customerEmail}` : ""}
 \uD83D\uDCCB *Status:* ${emoji} ${statusLabel}
 
 \u23F0 _${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}_
