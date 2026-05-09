@@ -499,3 +499,47 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* ============================================================
+   CHARACTER SPRITE — No White Background
+   ============================================================ */
+
+/* Mix-blend-mode multiply removes white/light backgrounds from images
+   on light-colored parent backgrounds. Works perfectly with the
+   UpinPay cream/yellow/white theme. */
+.character-sprite {
+  mix-blend-mode: multiply;
+  filter: drop-shadow(2px 2px 1px rgba(0, 0, 0, 0.25));
+}
+
+/* For characters on dark backgrounds (e.g. dark sections),
+   use screen blend mode instead */
+.character-sprite-dark {
+  mix-blend-mode: screen;
+  filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+/* Animated character variants */
+.character-sprite-bounce {
+  mix-blend-mode: multiply;
+  filter: drop-shadow(2px 2px 1px rgba(0, 0, 0, 0.25));
+  animation: bounce-point 2s ease-in-out infinite;
+}
+
+.character-sprite-wave {
+  mix-blend-mode: multiply;
+  filter: drop-shadow(2px 2px 1px rgba(0, 0, 0, 0.25));
+  animation: wave-hand 1.5s ease-in-out infinite;
+}
+
+.character-sprite-float {
+  mix-blend-mode: multiply;
+  filter: drop-shadow(2px 2px 1px rgba(0, 0, 0, 0.25));
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Muted variant for expired/sad contexts — includes grayscale with drop-shadow */
+.character-sprite-muted {
+  mix-blend-mode: multiply;
+  filter: drop-shadow(2px 2px 1px rgba(0, 0, 0, 0.25)) grayscale(30%);
+}

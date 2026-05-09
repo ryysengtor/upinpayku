@@ -291,7 +291,7 @@ function Hero() {
 
       {/* Animated Upin character — left side, bouncing wave */}
       <motion.div
-        className="absolute left-2 sm:left-6 bottom-6 sm:bottom-10 z-10 hero-character-upin"
+        className="absolute left-2 sm:left-6 bottom-6 sm:bottom-10 z-10 hero-character-upin isolation-isolate"
         initial={{ x: -60, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ delay: 0.5, type: "spring", stiffness: 120 }}
@@ -304,7 +304,7 @@ function Hero() {
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           className="relative"
         >
-          <img src="/upin-wave-sprite.png" alt="Upin" className="w-20 h-20 sm:w-28 sm:h-28 object-contain drop-shadow-[3px_3px_0px_#111]"
+          <img src="/upin-wave-sprite.png" alt="Upin" className="w-20 h-20 sm:w-28 sm:h-28 object-contain character-sprite"
             onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
           />
           {/* Speech bubble */}
@@ -320,7 +320,7 @@ function Hero() {
 
       {/* Animated Ipin character — right side, pointing bounce */}
       <motion.div
-        className="absolute right-2 sm:right-6 bottom-6 sm:bottom-10 z-10 hero-character-ipin"
+        className="absolute right-2 sm:right-6 bottom-6 sm:bottom-10 z-10 hero-character-ipin isolation-isolate"
         initial={{ x: 60, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ delay: 0.8, type: "spring", stiffness: 120 }}
@@ -333,7 +333,7 @@ function Hero() {
           transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
           className="relative"
         >
-          <img src="/ipin-point-sprite.png" alt="Ipin" className="w-20 h-20 sm:w-28 sm:h-28 object-contain drop-shadow-[3px_3px_0px_#111]"
+          <img src="/ipin-point-sprite.png" alt="Ipin" className="w-20 h-20 sm:w-28 sm:h-28 object-contain character-sprite"
             onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
           />
           {/* Speech bubble */}
@@ -468,7 +468,7 @@ function PaymentForm() {
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             className="shrink-0"
           >
-            <img src="/upin-wave-sprite.png" alt="Upin" className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[2px_2px_0px_#111]"
+            <img src="/upin-wave-sprite.png" alt="Upin" className="w-16 h-16 sm:w-20 sm:h-20 object-contain character-sprite"
               onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
             />
           </motion.div>
@@ -481,7 +481,7 @@ function PaymentForm() {
             transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
             className="shrink-0"
           >
-            <img src="/ipin-point-sprite.png" alt="Ipin" className="w-14 h-14 sm:w-18 sm:h-18 object-contain drop-shadow-[2px_2px_0px_#111]"
+            <img src="/ipin-point-sprite.png" alt="Ipin" className="w-14 h-14 sm:w-18 sm:h-18 object-contain character-sprite"
               onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
             />
           </motion.div>
@@ -832,7 +832,7 @@ function PaymentDetail() {
               <motion.div initial={{ x: -30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.4, type: "spring" }}
                 className="absolute left-1 -bottom-2 z-10">
                 <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}>
-                  <img src="/upin-wave-sprite.png" alt="Upin" className="w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[2px_2px_0px_#111]"
+                  <img src="/upin-wave-sprite.png" alt="Upin" className="w-14 h-14 sm:w-16 sm:h-16 object-contain character-sprite"
                     onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
                   />
                 </motion.div>
@@ -840,7 +840,7 @@ function PaymentDetail() {
               <motion.div initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.6, type: "spring" }}
                 className="absolute right-1 -bottom-2 z-10">
                 <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}>
-                  <img src="/ipin-point-sprite.png" alt="Ipin" className="w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[2px_2px_0px_#111]"
+                  <img src="/ipin-point-sprite.png" alt="Ipin" className="w-14 h-14 sm:w-16 sm:h-16 object-contain character-sprite"
                     onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
                   />
                 </motion.div>
@@ -904,7 +904,7 @@ function PaymentDetail() {
                 {/* Cara Bayar */}
                 <div className="bg-[#FFF6E9] rounded-xl p-3 mb-4 space-y-2">
                   <div className="flex items-center gap-2 mb-1">
-                    <img src="/upin-scan.png" alt="" className="w-5 h-5 object-contain"
+                    <img src="/upin-scan.png" alt="" className="w-5 h-5 object-contain character-sprite"
                       onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
                     />
                     <p className="font-baloo text-xs font-bold text-[#111]">Cara Bayar:</p>
@@ -1001,7 +1001,7 @@ function SuccessPage() {
                 animate={{ y: [0, -8, 0], rotate: [0, -5, 0] }}
                 transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
               >
-                <img src="/upin-celebrate-sprite.png" alt="Upin" className="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-[3px_3px_0px_#111]"
+                <img src="/upin-celebrate-sprite.png" alt="Upin" className="w-24 h-24 sm:w-28 sm:h-28 object-contain character-sprite"
                   onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
                 />
               </motion.div>
@@ -1009,7 +1009,7 @@ function SuccessPage() {
                 animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
                 transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
               >
-                <img src="/ipin-celebrate-sprite.png" alt="Ipin" className="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-[3px_3px_0px_#111]"
+                <img src="/ipin-celebrate-sprite.png" alt="Ipin" className="w-24 h-24 sm:w-28 sm:h-28 object-contain character-sprite"
                   onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
                 />
               </motion.div>
@@ -1111,12 +1111,12 @@ function ExpiredPage() {
             className="flex items-end justify-center gap-1"
           >
             <div className="relative">
-              <img src="/upin-wave-sprite.png" alt="Upin" className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[3px_3px_0px_#111] grayscale-[30%]"
+              <img src="/upin-wave-sprite.png" alt="Upin" className="w-20 h-20 sm:w-24 sm:h-24 object-contain character-sprite-muted"
                 onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
               />
             </div>
             <div className="relative">
-              <img src="/ipin-point-sprite.png" alt="Ipin" className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[3px_3px_0px_#111] grayscale-[30%]"
+              <img src="/ipin-point-sprite.png" alt="Ipin" className="w-20 h-20 sm:w-24 sm:h-24 object-contain character-sprite-muted"
                 onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
               />
             </div>
