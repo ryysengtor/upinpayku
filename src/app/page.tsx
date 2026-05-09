@@ -562,19 +562,40 @@ function PaymentForm() {
         {errors.amount && <p className="text-red-500 text-[10px] font-poppins mt-1">{errors.amount}</p>}
       </div>
 
-      {/* QRIS Payment Button with CORIS|UpinPay Logo */}
+      {/* QRIS Payment Button — Prominent QRIS branding */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
         <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleGeneratePayment} disabled={isLoading}
-          className="w-full neo-btn bg-gradient-to-r from-[#4CAF50] to-emerald-500 text-white py-3 font-baloo text-lg font-bold flex flex-col items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full neo-btn bg-white py-0 text-[#111] flex flex-col items-stretch disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden"
         >
           {isLoading ? (
-            <><Loader2 className="w-5 h-5 animate-spin" /> <span className="font-poppins text-sm">Memproses...</span></>
+            <div className="py-4 flex items-center justify-center gap-2">
+              <Loader2 className="w-5 h-5 animate-spin text-[#4CAF50]" />
+              <span className="font-poppins text-sm font-semibold text-[#111]">Memproses...</span>
+            </div>
           ) : (
             <>
-              <img src="/qris-pay-button.png" alt="CORIS | UpinPay" className="h-7 sm:h-8 object-contain mix-blend-screen"
-                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
-              />
-              <span className="font-baloo text-base sm:text-lg">Pembayaran QRIS — {formatCurrency(customAmount ? parseInt(customAmount) || 0 : amount)}</span>
+              {/* Top strip — QRIS logo + amount */}
+              <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#4CAF50] to-emerald-500">
+                <div className="flex items-center gap-2.5">
+                  <img src="/qris-logo.png" alt="QRIS" className="h-8 sm:h-10 w-8 sm:w-10 object-contain rounded-lg"
+                    onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                  />
+                  <div className="text-left">
+                    <p className="font-baloo text-sm sm:text-base font-bold text-white leading-tight">Bayar via QRIS</p>
+                    <p className="font-poppins text-[9px] sm:text-[10px] text-white/70">Scan dari e-wallet manapun</p>
+                  </div>
+                </div>
+                <div className="neo-card-sm bg-white px-3 py-1.5 flex items-center gap-1">
+                  <Banknote className="w-4 h-4 text-[#4CAF50]" />
+                  <span className="font-baloo text-sm sm:text-base font-bold text-[#111]">{formatCurrency(customAmount ? parseInt(customAmount) || 0 : amount)}</span>
+                </div>
+              </div>
+              {/* Bottom strip — CORIS|UpinPay branding */}
+              <div className="flex items-center justify-center gap-2 py-2 bg-[#FFF6E9] border-t-[3px] border-[#111]">
+                <img src="/coris-upinpay-logo.png" alt="CORIS | UpinPay" className="h-5 sm:h-6 object-contain"
+                  onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                />
+              </div>
             </>
           )}
         </motion.button>
