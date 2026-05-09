@@ -26,10 +26,15 @@ const nextConfig: NextConfig = {
     };
 
     // ============================================
-    // Termux Fix: Watchpack EACCES permission denied
-    // Prevents watching root directories like /, /data, /data/data
+    // Termux Fix: Disable webpack filesystem caching
+    // Fixes: "Caching failed for pack: Error: Unable to snapshot resolve dependencies"
+    // Termux filesystem doesn't support the snapshot mechanism webpack uses
     // ============================================
     if (dev) {
+      config.cache = false;
+
+      // Termux Fix: Watchpack EACCES permission denied
+      // Prevents watching root directories like /, /data, /data/data
       config.watchOptions = {
         ...config.watchOptions,
         ignored: [

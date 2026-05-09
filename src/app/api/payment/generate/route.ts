@@ -54,39 +54,83 @@ export async function POST(request: NextRequest) {
     const data = await response.json();
 
     if (!response.ok) {
+      console.error("❌ Cashify API error:", JSON.stringify(data));
       return NextResponse.json(
         { error: "Failed to generate payment", details: data },
         { status: response.status }
       );
     }
 
+    // Debug: Log the full Cashify response to see the actual structure
+    console.log("📦 Cashify API response keys:", Object.keys(data));
+    if (data.data) {
+      console.log("📦 Cashify data.data keys:", Object.keys(data.data));
+    }
+
+    // Extract transaction ID — try all possible field names from Cashify
+    const transactionId =
+      data.data?.transactionId ||
+      data.data?.transaction_id ||
+      data.data?.trxId ||
+      data.data?.trx_id ||
+      data.data?.orderId ||
+      data.data?.order_id ||
+      data.data?.id ||
+      data.transactionId ||
+      data.transaction_id ||
+      data.trxId ||
+      null;
+
+    // If no transactionId found in response, generate one
+    const finalTransactionId = transactionId || `UPN${Date.now()}`;
+
+    console.log("🔑 Transaction ID resolved:", finalTransactionId, "(from Cashify:", transactionId ? "YES" : "GENERATED", ")");
+
     // Calculate expiration time
-    const expMinutes = data.data?.expiredInMinutes || expiredInMinutes || 15;
+    const expMinutes = data.data?.expiredInMinutes || data.data?.expired_in_minutes || expiredInMinutes || 15;
     const expiredAt = new Date(Date.now() + expMinutes * 60 * 1000);
 
     if (data.data) {
       data.data.expiredAt = expiredAt.toISOString();
+      // Ensure transactionId is always in the response for the frontend
+      if (!data.data.transactionId) {
+        data.data.transactionId = finalTransactionId;
+      }
     }
+
+    // Extract QR string — try all possible field names
+    const qrString =
+      data.data?.qr_string ||
+      data.data?.qrString ||
+      data.data?.qr ||
+      data.data?.qrStringUrl ||
+      "";
+
+    // Extract amounts
+    const originalAmount = data.data?.originalAmount || data.data?.original_amount || amount;
+    const totalAmount = data.data?.totalAmount || data.data?.total_amount || amount;
+    const uniqueNominal = data.data?.uniqueNominal || data.data?.unique_nominal || 0;
+    const adminFee = data.data?.adminFee || data.data?.admin_fee || 0;
 
     // Save transaction to MongoDB Atlas
     let dbSaved = false;
     try {
       await connectDB();
-      await Transaction.create({
-        transactionId: data.data?.transactionId || `TXN-${Date.now()}`,
+      const savedDoc = await Transaction.create({
+        transactionId: finalTransactionId,
         customerName: customerName || "Anonim",
         customerPhone: customerPhone || "",
-        amount: data.data?.originalAmount || amount,
-        totalAmount: data.data?.totalAmount || amount,
-        uniqueNominal: data.data?.uniqueNominal || 0,
-        adminFee: data.data?.adminFee || 0,
-        qrString: data.data?.qr_string || "",
+        amount: originalAmount,
+        totalAmount: totalAmount,
+        uniqueNominal: uniqueNominal,
+        adminFee: adminFee,
+        qrString: qrString,
         status: "pending",
         paymentMethod: "QRIS V1",
         expiredAt: expiredAt,
       });
       dbSaved = true;
-      console.log("✅ Transaction saved to MongoDB:", data.data?.transactionId);
+      console.log("✅ Transaction saved to MongoDB:", savedDoc.transactionId);
     } catch (dbError) {
       console.error("❌ Failed to save transaction to MongoDB:", dbError);
       // Still return payment data — payment was already generated via Cashify
