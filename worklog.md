@@ -112,3 +112,35 @@ Stage Summary:
 - Real Upin Ipin characters integrated throughout the app
 - Telegram invoice images now feature real character photos
 - All existing functionality preserved
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Update bottom navigation to be responsive for mobile
+
+Work Log:
+- Completely redesigned BottomNav component with responsive CSS classes
+- Replaced "Riwayat" tab with functional "Cek" (Cek Transaksi) tab
+- Added UpinPay branding strip at top of nav with mini logo
+- Added active state indicators: icon highlight bg, dot indicator, color change
+- Added proper ARIA labels and aria-current for accessibility
+- Added -webkit-tap-highlight-color: transparent for better touch UX
+- Added active/pressed states with scale(0.92) feedback
+- Created comprehensive responsive CSS in globals.css:
+  - Base styles for 375px+ phones
+  - @media (max-width: 359px) for very small phones (iPhone SE 1st gen)
+  - @media (360px-374px) for small phones
+  - @media (min-width: 640px) for tablets/larger phones
+  - @media (landscape) for landscape mode with horizontal layout
+  - @supports safe-area-inset-bottom for iOS notch devices
+- Added Viewport export in layout.tsx with viewport-fit: cover for iOS safe areas
+- Updated main page wrapper pb-20 → pb-24 sm:pb-22 for proper spacing
+- All lint checks passing
+- Dev server compiling successfully
+
+Stage Summary:
+- Bottom navigation is now fully responsive across all mobile screen sizes
+- Supports very small phones (320px), standard phones (375px), tablets (640px+), and landscape mode
+- iOS safe area insets properly handled
+- Touch-friendly with proper min-width/min-height targets (48px/44px)
+- Functional "Cek" tab replaces non-functional "Riwayat" tab

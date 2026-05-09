@@ -220,23 +220,34 @@ function Header() {
 }
 
 /* ============================================================
-   BOTTOM NAVIGATION BAR — MOBILE APP STYLE
+   BOTTOM NAVIGATION BAR — RESPONSIVE MOBILE APP STYLE
    ============================================================ */
 
 function BottomNav() {
   const { view, setView } = useUpinPayStore();
 
   const tabs = [
-    { id: "beranda", label: "Beranda", icon: Home, action: () => setView("form"), active: view === "form" || view === "check" },
-    { id: "riwayat", label: "Riwayat", icon: History, action: () => {}, active: false },
-    { id: "bayar", label: "Bayar", icon: QrCode, action: () => setView("form"), active: false, highlight: true },
+    { id: "beranda", label: "Beranda", icon: Home, action: () => setView("form"), active: view === "form" },
+    { id: "cek", label: "Cek", icon: Search, action: () => setView("check"), active: view === "check" },
+    { id: "bayar", label: "Bayar", icon: QrCode, action: () => setView("form"), active: view === "payment", highlight: true },
     { id: "bantuan", label: "Bantuan", icon: HelpCircle, action: () => window.open("https://wa.me/6283856801224", "_blank"), active: false },
     { id: "akun", label: "Akun", icon: User, action: () => {}, active: false },
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#111111] border-t-[3px] border-[#FFD93D] safe-area-bottom">
-      <div className="max-w-lg mx-auto flex items-center justify-around px-2 py-1.5">
+    <nav className="bottom-nav-container">
+      {/* UpinPay branding strip */}
+      <div className="flex items-center justify-center py-0.5 bg-[#111111]">
+        <div className="flex items-center gap-1">
+          <img src="/upinpay-logo.png" alt="" className="w-3.5 h-3.5 object-contain"
+            onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+          />
+          <span className="font-baloo text-[7px] sm:text-[8px] font-bold text-[#FFD93D]/60 tracking-wider uppercase">UpinPay</span>
+        </div>
+      </div>
+
+      {/* Navigation tabs */}
+      <div className="bottom-nav-tabs">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isHighlight = tab.highlight;
@@ -245,24 +256,30 @@ function BottomNav() {
           if (isHighlight) {
             return (
               <button key={tab.id} onClick={tab.action}
-                className="flex flex-col items-center -mt-5 relative"
+                className="bottom-nav-highlight-btn"
+                aria-label={tab.label}
               >
-                <div className="w-14 h-14 rounded-2xl bg-[#FFD93D] border-[3px] border-[#111] flex items-center justify-center shadow-[0px_-3px_0px_#111]">
-                  <Icon className="w-7 h-7 text-[#111]" />
+                <div className="bottom-nav-highlight-icon">
+                  <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-[#111]" />
                 </div>
-                <span className="font-baloo text-[9px] font-bold text-[#FFD93D] mt-0.5">Bayar</span>
+                <span className="font-baloo text-[8px] sm:text-[9px] font-bold text-[#FFD93D] mt-0.5">{tab.label}</span>
               </button>
             );
           }
 
           return (
             <button key={tab.id} onClick={tab.action}
-              className="flex flex-col items-center py-1 px-2 min-w-[48px] min-h-[48px] justify-center"
+              className={`bottom-nav-tab ${isActive ? "bottom-nav-tab-active" : ""}`}
+              aria-label={tab.label}
+              aria-current={isActive ? "page" : undefined}
             >
-              <Icon className={`w-5 h-5 transition-colors ${isActive ? "text-[#FFD93D]" : "text-white/60"}`} />
-              <span className={`font-baloo text-[9px] font-bold mt-0.5 transition-colors ${isActive ? "text-[#FFD93D]" : "text-white/60"}`}>
+              <div className={`bottom-nav-icon-wrap ${isActive ? "bottom-nav-icon-active" : ""}`}>
+                <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5 transition-colors" />
+              </div>
+              <span className="font-baloo text-[8px] sm:text-[9px] font-bold mt-0.5 transition-colors leading-none">
                 {tab.label}
               </span>
+              {isActive && <div className="bottom-nav-active-dot" />}
             </button>
           );
         })}
@@ -1107,7 +1124,7 @@ function ErrorBanner() {
 export default function UpinPayPage() {
   const { view } = useUpinPayStore();
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF6E9] pb-20">
+    <div className="min-h-screen flex flex-col bg-[#FFF6E9] pb-24 sm:pb-22">
       <Header />
       {(view === "form" || view === "check") && <Hero />}
       <ErrorBanner />
