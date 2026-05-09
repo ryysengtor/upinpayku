@@ -1,8 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function middleware(request: NextRequest) {
-  // Simple middleware — no Supabase session refresh needed anymore
-  // Just pass through all requests
+  // Pass through all requests — no session management needed with MongoDB
   return NextResponse.next({
     request: {
       headers: request.headers,
@@ -12,13 +11,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public files (images, etc.)
-     */
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
