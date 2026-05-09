@@ -1,9 +1,7 @@
 import { create } from "zustand";
 
 export type PaymentStatus = "idle" | "loading" | "pending" | "paid" | "success" | "expired" | "cancel" | "error";
-export type AppView = "form" | "payment" | "success" | "expired";
-export type QrisVersion = "v1" | "v2";
-export type QrisType = "dynamic" | "static";
+export type AppView = "form" | "check" | "payment" | "success" | "expired";
 
 export interface PaymentData {
   transactionId: string;
@@ -30,47 +28,22 @@ export interface CustomerInfo {
 }
 
 interface UpinPayState {
-  // App view
   view: AppView;
   setView: (view: AppView) => void;
-
-  // Payment status
   status: PaymentStatus;
   setStatus: (status: PaymentStatus) => void;
-
-  // QRIS version
-  qrisVersion: QrisVersion;
-  setQrisVersion: (version: QrisVersion) => void;
-
-  // QRIS type
-  qrisType: QrisType;
-  setQrisType: (type: QrisType) => void;
-
-  // Payment data
   paymentData: PaymentData | null;
   setPaymentData: (data: PaymentData | null) => void;
-
-  // Customer info
   customerInfo: CustomerInfo;
   setCustomerInfo: (info: Partial<CustomerInfo>) => void;
-
-  // Amount
   amount: number;
   setAmount: (amount: number) => void;
-
-  // Selected payment method
   selectedMethod: string;
   setSelectedMethod: (method: string) => void;
-
-  // Polling
   isPolling: boolean;
   setIsPolling: (polling: boolean) => void;
-
-  // Error
   error: string | null;
   setError: (error: string | null) => void;
-
-  // Reset
   reset: () => void;
 }
 
@@ -87,12 +60,6 @@ export const useUpinPayStore = create<UpinPayState>((set) => ({
 
   status: "idle",
   setStatus: (status) => set({ status }),
-
-  qrisVersion: "v2",
-  setQrisVersion: (qrisVersion) => set({ qrisVersion }),
-
-  qrisType: "dynamic",
-  setQrisType: (qrisType) => set({ qrisType }),
 
   paymentData: null,
   setPaymentData: (paymentData) => set({ paymentData }),

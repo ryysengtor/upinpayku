@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 
 const CASHIFY_BASE_URL = process.env.CASHIFY_BASE_URL || "https://cashify.my.id";
 const CASHIFY_LICENSE_KEY = process.env.CASHIFY_LICENSE_KEY || "";
+const CASHIFY_QR_ID = process.env.CASHIFY_QR_ID || "";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { version = "v2", ...payload } = body;
+    const { amount, useUniqueCode = true, packageIds = ["com.orderkuota.app"], expiredInMinutes = 15 } = body;
 
     if (!CASHIFY_LICENSE_KEY) {
       return NextResponse.json(
@@ -15,31 +16,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let endpoint: string;
-    let requestBody: Record<string, unknown>;
-
-    if (version === "v1") {
-      endpoint = `${CASHIFY_BASE_URL}/api/generate/qris`;
-      requestBody = {
-        id: payload.qr_id || process.env.CASHIFY_QR_ID,
-        amount: payload.amount,
-        useUniqueCode: payload.useUniqueCode ?? true,
-        packageIds: payload.packageIds || ["com.orderkuota.app"],
-        expiredInMinutes: payload.expiredInMinutes || 15,
-      };
-    } else {
-      endpoint = `${CASHIFY_BASE_URL}/api/generate/v2/qris`;
-      requestBody = {
-        qr_id: payload.qr_id || process.env.CASHIFY_QR_ID,
-        amount: payload.amount,
-        useUniqueCode: payload.useUniqueCode ?? true,
-        packageIds: payload.packageIds || ["com.orderkuota.app"],
-        expiredInMinutes: payload.expiredInMinutes || 15,
-        qrType: payload.qrType || "dynamic",
-        paymentMethod: payload.paymentMethod || "qris",
-        useQris: payload.useQris ?? true,
-      };
-    }
+    // Always use V1 endpoint
+    const endpoint = `${CASHIFY_BASE_URL}/api/generate/qris`;
+    const requestBody = {
+      id: CASHIFY_QR_ID,
+      amount,
+      useUniqueCode,
+      packageIds,
+      expiredInMinutes,
+    };
 
     const response = await fetch(endpoint, {
       method: "POST",
@@ -60,10 +45,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Cashify API doesn't return expiredAt, so we calculate it
-    const expiredInMinutes = data.data?.expiredInMinutes || payload.expiredInMinutes || 15;
-    const expiredAt = new Date(Date.now() + expiredInMinutes * 60 * 1000).toISOString();
+    const expMinutes = data.data?.expiredInMinutes || expiredInMinutes || 15;
+    const expiredAt = new Date(Date.now() + expMinutes * 60 * 1000).toISOString();
 
-    // Add expiredAt to the response data
     if (data.data) {
       data.data.expiredAt = expiredAt;
     }

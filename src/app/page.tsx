@@ -12,21 +12,20 @@ import {
   RefreshCw,
   Clock,
   QrCode,
-  CreditCard,
   MessageCircle,
-  Users,
-  ChevronDown,
   Sparkles,
   AlertCircle,
   CheckCircle2,
   XCircle,
   ArrowLeft,
-  Zap,
   Banknote,
   Loader2,
   Phone,
   User,
   Timer,
+  Search,
+  Eye,
+  FileText,
 } from "lucide-react";
 
 /* ============================================================
@@ -96,61 +95,37 @@ function CountdownTimer({ expiredAt }: { expiredAt: string }) {
       const now = new Date().getTime();
       const expired = new Date(expiredAt).getTime();
       const diff = expired - now;
-
-      if (diff <= 0) {
-        setIsExpired(true);
-        setTimeLeft({ minutes: 0, seconds: 0, total: 0 });
-        return;
-      }
-
-      setTimeLeft({
-        minutes: Math.floor(diff / (1000 * 60)),
-        seconds: Math.floor((diff % (1000 * 60)) / 1000),
-        total: diff,
-      });
+      if (diff <= 0) { setIsExpired(true); setTimeLeft({ minutes: 0, seconds: 0, total: 0 }); return; }
+      setTimeLeft({ minutes: Math.floor(diff / (1000 * 60)), seconds: Math.floor((diff % (1000 * 60)) / 1000), total: diff });
     };
-
     calculateTime();
     const interval = setInterval(calculateTime, 1000);
     return () => clearInterval(interval);
   }, [expiredAt]);
 
-  const progressPercent = isExpired
-    ? 0
-    : Math.min(100, (timeLeft.total / (15 * 60 * 1000)) * 100);
+  const progressPercent = isExpired ? 0 : Math.min(100, (timeLeft.total / (15 * 60 * 1000)) * 100);
 
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="flex items-center gap-1.5">
         <Timer className="w-4 h-4 text-[#111]" />
-        <span className="font-baloo text-sm font-bold text-[#111]">
-          {isExpired ? "Waktu Habis!" : "Sisa Waktu:"}
-        </span>
+        <span className="font-baloo text-sm font-bold text-[#111]">{isExpired ? "Waktu Habis!" : "Sisa Waktu:"}</span>
       </div>
       <div className="flex items-center gap-2">
         <div className="neo-card-sm bg-white px-3 py-1.5 flex items-center gap-1">
-          <span className="font-baloo text-2xl font-bold text-[#111]">
-            {String(timeLeft.minutes).padStart(2, "0")}
-          </span>
+          <span className="font-baloo text-2xl font-bold text-[#111]">{String(timeLeft.minutes).padStart(2, "0")}</span>
           <span className="text-xs text-gray-500">menit</span>
         </div>
         <span className="font-baloo text-2xl font-bold text-[#111] animate-pulse">:</span>
         <div className="neo-card-sm bg-white px-3 py-1.5 flex items-center gap-1">
-          <span className="font-baloo text-2xl font-bold text-[#111]">
-            {String(timeLeft.seconds).padStart(2, "0")}
-          </span>
+          <span className="font-baloo text-2xl font-bold text-[#111]">{String(timeLeft.seconds).padStart(2, "0")}</span>
           <span className="text-xs text-gray-500">detik</span>
         </div>
       </div>
       <div className="w-full h-2 bg-[#FFF6E9] rounded-full border border-[#111] overflow-hidden mt-1">
-        <motion.div
-          className="h-full rounded-full"
-          style={{
-            backgroundColor: isExpired ? "#EF4444" : timeLeft.total < 60000 ? "#F97316" : "#4CAF50",
-          }}
-          initial={{ width: "100%" }}
-          animate={{ width: `${progressPercent}%` }}
-          transition={{ duration: 1, ease: "linear" }}
+        <motion.div className="h-full rounded-full"
+          style={{ backgroundColor: isExpired ? "#EF4444" : timeLeft.total < 60000 ? "#F97316" : "#4CAF50" }}
+          initial={{ width: "100%" }} animate={{ width: `${progressPercent}%` }} transition={{ duration: 1, ease: "linear" }}
         />
       </div>
     </div>
@@ -184,18 +159,11 @@ function StatusBadge({ status }: { status: string }) {
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
+    try { await navigator.clipboard.writeText(text); } catch {
+      const textarea = document.createElement("textarea"); textarea.value = text;
+      document.body.appendChild(textarea); textarea.select(); document.execCommand("copy"); document.body.removeChild(textarea);
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopied(true); setTimeout(() => setCopied(false), 2000);
   };
   return (
     <button onClick={handleCopy} className="neo-card-sm flex items-center gap-1 px-2.5 py-1 bg-[#FFD93D] hover:bg-[#FFD93D]/80 text-[#111] text-xs font-bold transition-colors">
@@ -216,16 +184,18 @@ function SkeletonCard() {
       <div className="qr-shimmer h-4 w-1/2 rounded-lg" />
       <div className="qr-shimmer h-48 w-48 mx-auto rounded-xl" />
       <div className="qr-shimmer h-10 w-full rounded-lg" />
-      <div className="qr-shimmer h-10 w-full rounded-lg" />
     </div>
   );
 }
 
 /* ============================================================
-   HEADER
+   HEADER — WITH NAV TABS
    ============================================================ */
 
 function Header() {
+  const { view, setView } = useUpinPayStore();
+  const showTabs = view === "form";
+
   return (
     <header className="sticky top-0 z-40 glass border-b-[3px] border-[#111]">
       <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
@@ -237,14 +207,31 @@ function Header() {
           </div>
           <div>
             <h1 className="font-baloo text-xl font-bold text-[#111] leading-tight">UpinPay</h1>
-            <p className="text-[10px] font-poppins text-gray-500 leading-tight">Payment Gateway</p>
+            <p className="text-[10px] font-poppins text-gray-500 leading-tight">QRIS Payment Gateway</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 neo-card-sm bg-[#4CAF50]/10 px-2.5 py-1.5">
           <Shield className="w-3.5 h-3.5 text-[#4CAF50]" />
-          <span className="text-[10px] font-bold text-[#4CAF50]">Aman & Terpercaya</span>
+          <span className="text-[10px] font-bold text-[#4CAF50]">Aman</span>
         </div>
       </div>
+      {/* Navigation Tabs */}
+      {showTabs && (
+        <div className="max-w-lg mx-auto px-4 pb-2 flex gap-2">
+          <button
+            onClick={() => setView("form")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-[#4CAF50] text-white border-2 border-[#111] shadow-[2px_2px_0px_#111]"
+          >
+            <QrCode className="w-3.5 h-3.5" /> Bayar
+          </button>
+          <button
+            onClick={() => setView("check")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-[#FFF6E9] text-[#111] border-2 border-[#111] hover:bg-[#FFD93D]/50"
+          >
+            <Search className="w-3.5 h-3.5" /> Cek Transaksi
+          </button>
+        </div>
+      )}
     </header>
   );
 }
@@ -255,30 +242,16 @@ function Header() {
 
 function Hero() {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
+    <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
       className="relative overflow-hidden border-b-[3px] border-[#111]"
     >
-      {/* Banner Image */}
       <div className="relative w-full">
-        <img
-          src="/upinipin-banner.png"
-          alt="Upin Ipin Banner"
-          className="w-full h-48 sm:h-56 object-cover"
+        <img src="/upinipin-banner.png" alt="Upin Ipin Banner" className="w-full h-48 sm:h-56 object-cover"
           onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
         />
-        {/* Overlay gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#FFF6E9] via-transparent to-transparent" />
       </div>
-
-      {/* Floating mascot */}
-      <motion.div
-        className="absolute -bottom-4 right-4 z-10"
-        animate={{ y: [0, -6, 0] }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-      >
+      <motion.div className="absolute -bottom-4 right-4 z-10" animate={{ y: [0, -6, 0] }} transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}>
         <div className="w-20 h-20 rounded-2xl border-[3px] border-[#111] bg-white overflow-hidden shadow-[3px_3px_0px_#111]">
           <img src="/upinipin-mascot.png" alt="Mascot" className="w-full h-full object-cover"
             onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; if(t.parentElement) t.parentElement.innerHTML='<span class="text-3xl flex items-center justify-center h-full">👦🏻</span>'; }}
@@ -288,40 +261,30 @@ function Hero() {
           <Sparkles className="w-2.5 h-2.5 text-white" />
         </div>
       </motion.div>
-
-      {/* Text overlay */}
       <div className="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-8 bg-gradient-to-t from-[#FFF6E9] to-transparent">
-        <h2 className="font-baloo text-2xl sm:text-3xl font-bold text-[#111] drop-shadow-sm">
-          Bayar Apa-Apa, Senang Je! 🎉
-        </h2>
-        <p className="font-poppins text-xs text-[#111]/70">
-          Payment gateway terpercaya dengan QRIS
-        </p>
+        <h2 className="font-baloo text-2xl sm:text-3xl font-bold text-[#111] drop-shadow-sm">Bayar QRIS, Senang Je! 🎉</h2>
+        <p className="font-poppins text-xs text-[#111]/70">Payment gateway terpercaya dengan QRIS V1</p>
       </div>
     </motion.section>
   );
 }
 
 /* ============================================================
-   PAYMENT FORM — QRIS ONLY, REQUIRED FIELDS
+   PAYMENT FORM — QRIS V1 ONLY, REQUIRED FIELDS
    ============================================================ */
 
 function PaymentForm() {
   const {
     amount, setAmount,
     customerInfo, setCustomerInfo,
-    qrisVersion, setQrisVersion,
-    qrisType, setQrisType,
     setStatus, setPaymentData, setView, setError,
     setSelectedMethod,
   } = useUpinPayStore();
 
   const [isLoading, setIsLoading] = useState(false);
   const [customAmount, setCustomAmount] = useState("");
-  const [showVersionSelect, setShowVersionSelect] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Force QRIS only
   useEffect(() => { setSelectedMethod("QRIS"); }, [setSelectedMethod]);
 
   const validate = () => {
@@ -337,37 +300,27 @@ function PaymentForm() {
 
   const handleGeneratePayment = async () => {
     if (!validate()) return;
-
-    setIsLoading(true);
-    setError(null);
-
+    setIsLoading(true); setError(null);
     try {
       const finalAmount = customAmount ? parseInt(customAmount) : amount;
       setStatus("loading");
-
       const response = await fetch("/api/payment/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          version: qrisVersion,
+          version: "v1",
           amount: finalAmount,
           useUniqueCode: true,
           packageIds: ["com.orderkuota.app"],
           expiredInMinutes: 15,
-          qrType: qrisType,
-          paymentMethod: "qris",
-          useQris: true,
         }),
       });
-
       const data = await response.json();
       if (!response.ok || data.error) throw new Error(data.error || "Gagal membuat pembayaran");
-
       setPaymentData(data.data);
       setStatus("pending");
       setView("payment");
-
-      // Telegram notification
+      // Telegram notification with invoice image
       try {
         await fetch("/api/telegram/notify", {
           method: "POST",
@@ -378,86 +331,36 @@ function PaymentForm() {
             status: "pending",
             customerName: customerInfo.name,
             customerPhone: customerInfo.phone,
-            customerEmail: customerInfo.email,
-            paymentMethod: "QRIS",
-            productName: customerInfo.productName,
+            paymentMethod: "QRIS V1",
           }),
         });
       } catch { /* silent */ }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan");
       setStatus("error");
-    } finally {
-      setIsLoading(false);
-    }
+    } finally { setIsLoading(false); }
+  };
+
+  const handleQuickAmount = (amt: number) => {
+    setAmount(amt);
+    setCustomAmount(String(amt));
+    if (errors.amount) setErrors({ ...errors, amount: "" });
   };
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.2 }}
+    <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
       className="max-w-lg mx-auto px-4 py-6 space-y-5"
     >
-      {/* QRIS Version Selector — REQUIRED */}
-      <div className="neo-card bg-white p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Zap className="w-4 h-4 text-[#FFD93D]" />
-          <span className="font-baloo text-sm font-bold text-[#111]">Pilih Versi QRIS *</span>
+      {/* QRIS V1 Badge */}
+      <div className="neo-card bg-[#4CAF50]/5 p-4 flex items-center gap-3">
+        <div className="w-12 h-12 rounded-xl border-2 border-[#111] bg-[#4CAF50] flex items-center justify-center shadow-[2px_2px_0px_#111]">
+          <QrCode className="w-6 h-6 text-white" />
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => { setQrisVersion("v1"); if(qrisType === "static") setQrisType("dynamic"); }}
-            className={`neo-card-sm px-3 py-3 text-center transition-all ${
-              qrisVersion === "v1" ? "bg-[#4CAF50] text-white border-[#111] shadow-[2px_2px_0px_#111]" : "bg-[#FFF6E9] text-[#111] hover:bg-[#FFD93D]/50"
-            }`}
-          >
-            <div className="font-baloo text-sm font-bold">QRIS V1</div>
-            <div className="text-[10px] font-poppins opacity-80">Simple Mode</div>
-          </button>
-          <button
-            onClick={() => setQrisVersion("v2")}
-            className={`neo-card-sm px-3 py-3 text-center transition-all ${
-              qrisVersion === "v2" ? "bg-[#4CAF50] text-white border-[#111] shadow-[2px_2px_0px_#111]" : "bg-[#FFF6E9] text-[#111] hover:bg-[#FFD93D]/50"
-            }`}
-          >
-            <div className="font-baloo text-sm font-bold">QRIS V2</div>
-            <div className="text-[10px] font-poppins opacity-80">Advanced Mode</div>
-          </button>
+        <div className="flex-1">
+          <p className="font-baloo text-sm font-bold text-[#111]">Pembayaran via QRIS V1</p>
+          <p className="font-poppins text-[10px] text-gray-500">Scan QR dari e-wallet manapun — DANA, OVO, GoPay, ShopeePay, dll</p>
         </div>
-        {/* V2: Dynamic/Static */}
-        <AnimatePresence>
-          {qrisVersion === "v2" && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                <button
-                  onClick={() => setQrisType("dynamic")}
-                  className={`neo-card-sm px-3 py-2 text-center text-xs font-bold transition-all ${
-                    qrisType === "dynamic" ? "bg-[#3B82F6] text-white border-[#111] shadow-[2px_2px_0px_#111]" : "bg-[#FFF6E9] text-[#111]"
-                  }`}
-                >
-                  🔄 Dynamic
-                </button>
-                <button
-                  onClick={() => setQrisType("static")}
-                  className={`neo-card-sm px-3 py-2 text-center text-xs font-bold transition-all ${
-                    qrisType === "static" ? "bg-[#3B82F6] text-white border-[#111] shadow-[2px_2px_0px_#111]" : "bg-[#FFF6E9] text-[#111]"
-                  }`}
-                >
-                  📌 Static
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <p className="text-[10px] text-gray-400 mt-2 font-poppins">
-          Versi sekarang: <strong>{qrisVersion.toUpperCase()}</strong>{qrisVersion === "v2" ? ` (${qrisType})` : ""}
-        </p>
+        <div className="px-2 py-1 rounded-full bg-[#4CAF50] text-white text-[9px] font-bold border border-[#111]">V1</div>
       </div>
 
       {/* Customer Info — Name & WhatsApp REQUIRED */}
@@ -468,21 +371,23 @@ function PaymentForm() {
         </div>
         <div>
           <label className="font-poppins text-xs font-semibold text-[#111] mb-1 block">
-            Nama Lengkap <span className="text-red-500">*</span>
+            Nama <span className="text-red-500">*</span> <span className="text-gray-400 font-normal">(bisa "Anonim")</span>
           </label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Masukkan nama kamu..."
-              value={customerInfo.name}
+            <input type="text" placeholder="Nama kamu atau 'Anonim'..." value={customerInfo.name}
               onChange={(e) => { setCustomerInfo({ name: e.target.value }); if(errors.name) setErrors({...errors, name: ""}); }}
-              className={`w-full pl-10 pr-4 py-2.5 rounded-xl border-2 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D] ${
-                errors.name ? "border-red-400 bg-red-50/50" : "border-[#111] bg-[#FFF6E9]/50"
-              }`}
+              className={`w-full pl-10 pr-4 py-2.5 rounded-xl border-2 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D] ${errors.name ? "border-red-400 bg-red-50/50" : "border-[#111] bg-[#FFF6E9]/50"}`}
             />
           </div>
           {errors.name && <p className="text-red-500 text-[10px] font-poppins mt-1">{errors.name}</p>}
+          {/* Quick name buttons */}
+          <div className="flex gap-2 mt-2">
+            <button onClick={() => setCustomerInfo({ name: "Anonim" })}
+              className="neo-card-sm px-2.5 py-1 bg-[#FFF6E9] text-[#111] text-[10px] font-bold hover:bg-[#FFD93D]/50 transition-all">
+              🎭 Anonim
+            </button>
+          </div>
         </div>
         <div>
           <label className="font-poppins text-xs font-semibold text-[#111] mb-1 block">
@@ -490,45 +395,16 @@ function PaymentForm() {
           </label>
           <div className="relative">
             <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="tel"
-              placeholder="08xxxxxxxxxx"
-              value={customerInfo.phone}
+            <input type="tel" placeholder="08xxxxxxxxxx" value={customerInfo.phone}
               onChange={(e) => { setCustomerInfo({ phone: e.target.value }); if(errors.phone) setErrors({...errors, phone: ""}); }}
-              className={`w-full pl-10 pr-4 py-2.5 rounded-xl border-2 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D] ${
-                errors.phone ? "border-red-400 bg-red-50/50" : "border-[#111] bg-[#FFF6E9]/50"
-              }`}
+              className={`w-full pl-10 pr-4 py-2.5 rounded-xl border-2 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D] ${errors.phone ? "border-red-400 bg-red-50/50" : "border-[#111] bg-[#FFF6E9]/50"}`}
             />
           </div>
           {errors.phone && <p className="text-red-500 text-[10px] font-poppins mt-1">{errors.phone}</p>}
         </div>
-        <div>
-          <label className="font-poppins text-xs font-semibold text-[#111] mb-1 block">
-            Email <span className="text-gray-400">(opsional)</span>
-          </label>
-          <input
-            type="email"
-            placeholder="email@contoh.com"
-            value={customerInfo.email}
-            onChange={(e) => setCustomerInfo({ email: e.target.value })}
-            className="w-full px-4 py-2.5 rounded-xl border-2 border-[#111] bg-[#FFF6E9]/50 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D]"
-          />
-        </div>
-        <div>
-          <label className="font-poppins text-xs font-semibold text-[#111] mb-1 block">
-            Nama Produk <span className="text-gray-400">(opsional)</span>
-          </label>
-          <input
-            type="text"
-            placeholder="Contoh: Top Up Game"
-            value={customerInfo.productName}
-            onChange={(e) => setCustomerInfo({ productName: e.target.value })}
-            className="w-full px-4 py-2.5 rounded-xl border-2 border-[#111] bg-[#FFF6E9]/50 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D]"
-          />
-        </div>
       </div>
 
-      {/* Amount Selection — No minimum */}
+      {/* Amount Selection — Quick Fill */}
       <div className="neo-card bg-white p-4">
         <div className="flex items-center gap-2 mb-3">
           <Banknote className="w-4 h-4 text-[#4CAF50]" />
@@ -536,13 +412,9 @@ function PaymentForm() {
         </div>
         <div className="grid grid-cols-4 gap-2 mb-3">
           {QUICK_AMOUNTS.map((amt) => (
-            <button
-              key={amt}
-              onClick={() => { setAmount(amt); setCustomAmount(""); if(errors.amount) setErrors({...errors, amount: ""}); }}
+            <button key={amt} onClick={() => handleQuickAmount(amt)}
               className={`neo-card-sm px-1.5 py-2 text-center text-[10px] font-bold transition-all ${
-                amount === amt && !customAmount
-                  ? "bg-[#FFD93D] text-[#111]"
-                  : "bg-[#FFF6E9] text-[#111] hover:bg-[#FFD93D]/50"
+                customAmount === String(amt) ? "bg-[#4CAF50] text-white" : "bg-[#FFF6E9] text-[#111] hover:bg-[#FFD93D]/50"
               }`}
             >
               {formatCurrency(amt)}
@@ -551,39 +423,16 @@ function PaymentForm() {
         </div>
         <div className="relative">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#111]">Rp</span>
-          <input
-            type="number"
-            placeholder="Masukkan nominal lain..."
-            value={customAmount}
-            onChange={(e) => { setCustomAmount(e.target.value); if(e.target.value) setAmount(0); if(errors.amount) setErrors({...errors, amount: ""}); }}
-            className={`w-full pl-10 pr-4 py-2.5 rounded-xl border-2 font-poppins text-sm font-medium text-[#111] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D] focus:border-[#FFD93D] ${
-              errors.amount ? "border-red-400 bg-red-50/50" : "border-[#111] bg-[#FFF6E9]/50"
-            }`}
+          <input type="number" placeholder="Masukkan nominal..." value={customAmount}
+            onChange={(e) => { setCustomAmount(e.target.value); if(e.target.value) setAmount(parseInt(e.target.value) || 0); if(errors.amount) setErrors({...errors, amount: ""}); }}
+            className={`w-full pl-10 pr-4 py-2.5 rounded-xl border-2 font-poppins text-sm font-medium text-[#111] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D] focus:border-[#FFD93D] ${errors.amount ? "border-red-400 bg-red-50/50" : "border-[#111] bg-[#FFF6E9]/50"}`}
           />
         </div>
         {errors.amount && <p className="text-red-500 text-[10px] font-poppins mt-1">{errors.amount}</p>}
       </div>
 
-      {/* QRIS Method Badge — Only QRIS */}
-      <div className="neo-card bg-[#4CAF50]/5 p-4 flex items-center gap-3">
-        <div className="w-12 h-12 rounded-xl border-2 border-[#111] bg-[#4CAF50] flex items-center justify-center shadow-[2px_2px_0px_#111]">
-          <QrCode className="w-6 h-6 text-white" />
-        </div>
-        <div className="flex-1">
-          <p className="font-baloo text-sm font-bold text-[#111]">Pembayaran via QRIS</p>
-          <p className="font-poppins text-[10px] text-gray-500">Scan QR dari e-wallet manapun — DANA, OVO, GoPay, ShopeePay, dll</p>
-        </div>
-        <div className="px-2 py-1 rounded-full bg-[#4CAF50] text-white text-[9px] font-bold border border-[#111]">
-          QRIS
-        </div>
-      </div>
-
       {/* Pay Button */}
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        onClick={handleGeneratePayment}
-        disabled={isLoading}
+      <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleGeneratePayment} disabled={isLoading}
         className="w-full neo-btn bg-gradient-to-r from-[#4CAF50] to-emerald-500 text-white py-4 font-baloo text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {isLoading ? (
@@ -597,7 +446,94 @@ function PaymentForm() {
 }
 
 /* ============================================================
-   PAYMENT DETAIL / QRIS SECTION
+   CHECK TRANSACTION PAGE
+   ============================================================ */
+
+function CheckTransactionPage() {
+  const [txId, setTxId] = useState("");
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSearch = async () => {
+    if (!txId.trim()) { setError("Masukkan Transaction ID!"); return; }
+    setIsSearching(true); setError(""); setResult(null);
+    try {
+      const res = await fetch("/api/payment/check-status", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transactionId: txId.trim() }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      setResult(data.data || data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengecek transaksi");
+    } finally { setIsSearching(false); }
+  };
+
+  const statusVal = (result?.status as string) || "";
+  const amountVal = (result?.totalAmount as number) || (result?.amount as number) || 0;
+
+  return (
+    <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+      className="max-w-lg mx-auto px-4 py-6 space-y-5"
+    >
+      <div className="neo-card bg-white p-5 space-y-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Search className="w-5 h-5 text-[#4CAF50]" />
+          <h3 className="font-baloo text-lg font-bold text-[#111]">Cek Transaksi</h3>
+        </div>
+        <p className="font-poppins text-xs text-gray-500">Masukkan Transaction ID untuk mengecek status pembayaran</p>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input type="text" placeholder="Masukkan Transaction ID..." value={txId}
+              onChange={(e) => { setTxId(e.target.value); setError(""); }}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-[#111] bg-[#FFF6E9]/50 font-poppins text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD93D]"
+              onKeyDown={(e) => { if(e.key === "Enter") handleSearch(); }}
+            />
+          </div>
+          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={handleSearch} disabled={isSearching}
+            className="neo-btn bg-[#4CAF50] text-white px-4 py-2.5 font-baloo text-sm font-bold flex items-center gap-1.5 disabled:opacity-60">
+            {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />} Cek
+          </motion.button>
+        </div>
+        {error && <p className="text-red-500 text-[10px] font-poppins">{error}</p>}
+      </div>
+
+      {result && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="neo-card bg-white p-5 space-y-3">
+          <div className="flex items-center justify-between mb-2">
+            <span className="font-baloo text-sm font-bold text-[#111]">Hasil Pencarian</span>
+            <StatusBadge status={statusVal} />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
+              <span className="font-poppins text-xs text-gray-500">Transaction ID</span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-poppins text-xs font-mono font-semibold text-[#111] max-w-[180px] truncate">{txId}</span>
+                <CopyButton text={txId} />
+              </div>
+            </div>
+            {amountVal > 0 && (
+              <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
+                <span className="font-poppins text-xs text-gray-500">Nominal</span>
+                <span className="font-baloo text-sm font-bold text-[#4CAF50]">{formatCurrency(amountVal)}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
+              <span className="font-poppins text-xs text-gray-500">Metode</span>
+              <span className="font-poppins text-sm font-semibold text-[#111]">QRIS V1</span>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </motion.section>
+  );
+}
+
+/* ============================================================
+   PAYMENT DETAIL / QRIS SECTION — WITH SAMPUL
    ============================================================ */
 
 function PaymentDetail() {
@@ -608,37 +544,42 @@ function PaymentDetail() {
 
   const qrCanvasRef = useRef<HTMLDivElement>(null);
   const [isChecking, setIsChecking] = useState(false);
+  const [isQrisOpen, setIsQrisOpen] = useState(false);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
   const expiredAt = paymentData?.expiredAt ||
     new Date(Date.now() + (paymentData?.expiredInMinutes || 15) * 60 * 1000).toISOString();
 
+  // Auto open QRIS sampul after animation
+  useEffect(() => {
+    if (paymentData?.qr_string) {
+      const timer = setTimeout(() => setIsQrisOpen(true), 800);
+      return () => clearTimeout(timer);
+    }
+  }, [paymentData?.qr_string]);
+
   // Auto polling
   useEffect(() => {
     if (!paymentData?.transactionId || status === "paid" || status === "success" || status === "expired") return;
     setIsPolling(true);
-
     const poll = async () => {
       try {
         const res = await fetch("/api/payment/check-status", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
+          method: "POST", headers: { "content-type": "application/json" },
           body: JSON.stringify({ transactionId: paymentData.transactionId }),
         });
         const data = await res.json();
-
         if (data.data?.status === "paid" || data.data?.status === "success") {
           setStatus("paid"); setView("success"); setIsPolling(false);
-          try { await fetch("/api/telegram/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transactionId: paymentData.transactionId, amount: paymentData.totalAmount, status: "success", customerName: customerInfo.name, customerPhone: customerInfo.phone, customerEmail: customerInfo.email, paymentMethod: "QRIS", productName: customerInfo.productName }) }); } catch {}
+          try { await fetch("/api/telegram/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transactionId: paymentData.transactionId, amount: paymentData.totalAmount, status: "success", customerName: customerInfo.name, customerPhone: customerInfo.phone, paymentMethod: "QRIS V1" }) }); } catch {}
           if (pollingRef.current) clearInterval(pollingRef.current);
         } else if (data.data?.status === "expired" || data.data?.status === "cancel") {
           setStatus("expired"); setView("expired"); setIsPolling(false);
-          try { await fetch("/api/telegram/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transactionId: paymentData.transactionId, amount: paymentData.totalAmount, status: "expired", customerName: customerInfo.name, customerPhone: customerInfo.phone, customerEmail: customerInfo.email, paymentMethod: "QRIS", productName: customerInfo.productName }) }); } catch {}
+          try { await fetch("/api/telegram/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transactionId: paymentData.transactionId, amount: paymentData.totalAmount, status: "expired", customerName: customerInfo.name, customerPhone: customerInfo.phone, paymentMethod: "QRIS V1" }) }); } catch {}
           if (pollingRef.current) clearInterval(pollingRef.current);
         }
       } catch {}
     };
-
     pollingRef.current = setInterval(poll, 3000);
     poll();
     return () => { if (pollingRef.current) clearInterval(pollingRef.current); setIsPolling(false); };
@@ -659,25 +600,24 @@ function PaymentDetail() {
     if (!qrCanvasRef.current) return;
     const canvas = qrCanvasRef.current.querySelector("canvas");
     if (!canvas || !paymentData) return;
-
     const finalCanvas = document.createElement("canvas");
     const ctx = finalCanvas.getContext("2d");
     if (!ctx) return;
-
-    finalCanvas.width = 500; finalCanvas.height = 600;
-    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, 500, 600);
-    ctx.strokeStyle = "#111"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 496, 596);
-    ctx.fillStyle = "#FFD93D"; ctx.fillRect(10, 10, 480, 50);
-    ctx.fillStyle = "#111"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("UpinPay - QRIS Payment", 250, 42);
+    finalCanvas.width = 500; finalCanvas.height = 650;
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, 500, 650);
+    ctx.strokeStyle = "#111"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 496, 646);
+    ctx.fillStyle = "#FFD93D"; ctx.fillRect(10, 10, 480, 55);
+    ctx.fillStyle = "#111"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("UpinPay - QRIS V1 Payment", 250, 44);
     ctx.drawImage(canvas, 75, 80, 350, 350);
     ctx.fillStyle = "#111"; ctx.font = "bold 28px sans-serif";
-    ctx.fillText(formatCurrency(paymentData.totalAmount), 250, 460);
-    ctx.font = "14px sans-serif"; ctx.fillStyle = "#666";
-    ctx.fillText(`ID: ${paymentData.transactionId}`, 250, 490);
+    ctx.fillText(formatCurrency(paymentData.totalAmount), 250, 465);
+    ctx.font = "13px sans-serif"; ctx.fillStyle = "#666";
+    ctx.fillText(`Invoice: ${paymentData.transactionId}`, 250, 495);
+    ctx.font = "12px sans-serif"; ctx.fillStyle = "#888";
+    ctx.fillText(`Nama: ${customerInfo.name} | WA: ${customerInfo.phone}`, 250, 520);
     ctx.fillStyle = "#4CAF50"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText("Powered by UpinPay • Aman & Terpercaya", 250, 570);
-
+    ctx.fillText("Powered by UpinPay • Aman & Terpercaya", 250, 620);
     const link = document.createElement("a");
     link.download = `UpinPay-QRIS-${paymentData.transactionId.slice(0, 8)}.png`;
     link.href = finalCanvas.toDataURL("image/png");
@@ -698,7 +638,7 @@ function PaymentDetail() {
       {/* Transaction Summary */}
       <div className="neo-card bg-white p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-baloo text-lg font-bold text-[#111]">Detail Pembayaran</h3>
+          <h3 className="font-baloo text-lg font-bold text-[#111]">Invoice Pembayaran</h3>
           <StatusBadge status={status === "loading" ? "pending" : status} />
         </div>
         <div className="space-y-2.5">
@@ -710,12 +650,6 @@ function PaymentDetail() {
             <span className="font-poppins text-xs text-gray-500">No. WhatsApp</span>
             <span className="font-poppins text-sm font-semibold text-[#111]">{customerInfo.phone}</span>
           </div>
-          {customerInfo.productName && customerInfo.productName !== "Top Up Digital" && (
-            <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
-              <span className="font-poppins text-xs text-gray-500">Produk</span>
-              <span className="font-poppins text-sm font-semibold text-[#111]">{customerInfo.productName}</span>
-            </div>
-          )}
           <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
             <span className="font-poppins text-xs text-gray-500">Nominal</span>
             <span className="font-poppins text-sm font-semibold text-[#111]">{formatCurrency(paymentData.totalAmount)}</span>
@@ -727,7 +661,7 @@ function PaymentDetail() {
             </div>
           )}
           <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
-            <span className="font-poppins text-xs text-gray-500">Transaction ID</span>
+            <span className="font-poppins text-xs text-gray-500">Invoice ID</span>
             <div className="flex items-center gap-1.5">
               <span className="font-poppins text-xs font-mono font-semibold text-[#111] max-w-[140px] truncate">{paymentData.transactionId}</span>
               <CopyButton text={paymentData.transactionId} />
@@ -735,163 +669,134 @@ function PaymentDetail() {
           </div>
           <div className="flex items-center justify-between py-2 border-b border-[#111]/10">
             <span className="font-poppins text-xs text-gray-500">Metode</span>
-            <span className="font-poppins text-sm font-semibold text-[#111]">QRIS ({paymentData.qrType?.toUpperCase() || "DYNAMIC"})</span>
+            <span className="font-poppins text-sm font-semibold text-[#111]">QRIS V1</span>
           </div>
         </div>
         <CountdownTimer expiredAt={expiredAt} />
       </div>
 
-      {/* QRIS Section — Animated Upin Ipin */}
+      {/* QRIS SAMPUL — Envelope Design */}
       {paymentData.qr_string && (
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.2 }}
-          className="neo-card bg-white p-5 overflow-visible relative"
+          className="neo-card bg-white p-0 overflow-visible relative"
         >
-          {/* Upin Ipin Character Left — Pointing */}
-          <motion.div
-            initial={{ x: -40, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.6, duration: 0.5, type: "spring" }}
-            className="absolute -left-6 bottom-16 z-20 animate-float-left hidden sm:block"
-          >
-            <div className="relative">
-              <img
-                src="/upin-pointing.png"
-                alt="Upin"
-                className="w-20 h-20 object-contain drop-shadow-lg"
-                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; if(t.parentElement) t.parentElement.innerHTML='<div class="w-16 h-16 rounded-full bg-[#3B82F6] border-2 border-[#111] flex items-center justify-center shadow-[2px_2px_0px_#111]"><span class="text-2xl">👦</span></div>'; }}
-              />
-              {/* Speech bubble */}
-              <div className="animate-speech-bounce absolute -top-8 -right-2 neo-card-sm bg-[#FFD93D] px-2 py-1">
-                <span className="font-baloo text-[10px] font-bold text-[#111]">Scan Yuk!</span>
-                <div className="absolute -bottom-1 left-3 w-2 h-2 bg-[#FFD93D] border-r border-b border-[#111] transform rotate-45" />
+          {/* Sampul / Cover */}
+          <div className="relative">
+            {/* Top banner with Upin Ipin */}
+            <div className="relative bg-gradient-to-br from-[#FFD93D] via-[#FFD93D] to-[#FFC107] p-4 rounded-t-2xl border-b-[3px] border-[#111] overflow-hidden">
+              {/* Character images */}
+              <motion.div initial={{ x: -30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.4, type: "spring" }}
+                className="absolute left-2 -bottom-1 z-10">
+                <img src="/upin-pointing.png" alt="Upin" className="w-16 h-16 object-contain animate-float-left"
+                  onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                />
+              </motion.div>
+              <motion.div initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.6, type: "spring" }}
+                className="absolute right-2 -bottom-1 z-10">
+                <img src="/upin-waving.png" alt="Ipin" className="w-16 h-16 object-contain animate-float-right"
+                  onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                />
+              </motion.div>
+              {/* Text */}
+              <div className="text-center relative z-5 py-2">
+                <motion.div animate={{ y: [0, -3, 0] }} transition={{ duration: 2, repeat: Infinity }}>
+                  <h3 className="font-baloo text-xl font-bold text-[#111]">📱 Scan QRIS Yuk!</h3>
+                  <p className="font-poppins text-[10px] text-[#111]/70">Buka e-wallet, scan QR di bawah</p>
+                </motion.div>
               </div>
             </div>
-          </motion.div>
 
-          {/* Upin Ipin Character Right — Waving */}
-          <motion.div
-            initial={{ x: 40, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.8, duration: 0.5, type: "spring" }}
-            className="absolute -right-6 bottom-16 z-20 animate-float-right hidden sm:block"
-          >
-            <div className="relative">
-              <img
-                src="/upin-waving.png"
-                alt="Ipin"
-                className="w-20 h-20 object-contain drop-shadow-lg"
-                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; if(t.parentElement) t.parentElement.innerHTML='<div class="w-16 h-16 rounded-full bg-[#EF4444] border-2 border-[#111] flex items-center justify-center shadow-[2px_2px_0px_#111]"><span class="text-2xl">👦</span></div>'; }}
-              />
-              {/* Speech bubble */}
-              <div className="animate-speech-bounce absolute -top-8 -left-4 neo-card-sm bg-[#4CAF50] px-2 py-1" style={{ animationDelay: "0.5s" }}>
-                <span className="font-baloo text-[10px] font-bold text-white">Bayar Sini!</span>
-                <div className="absolute -bottom-1 right-3 w-2 h-2 bg-[#4CAF50] border-l border-b border-[#111] transform rotate-[-45deg]" />
-              </div>
-            </div>
-          </motion.div>
+            {/* QR Code Area — with open animation */}
+            <div className="p-5">
+              <motion.div initial={false} animate={isQrisOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+                className="overflow-hidden"
+              >
+                {/* QR Code with scan animation */}
+                <div className="relative mx-auto w-fit mb-4">
+                  <div ref={qrCanvasRef}
+                    className="p-3 rounded-2xl border-[3px] border-[#111] bg-white shadow-[4px_4px_0px_#111] relative overflow-hidden">
+                    <QRCodeCanvas value={paymentData.qr_string} size={220} level="H" bgColor="#FFFFFF" fgColor="#111111" includeMargin={false}
+                      imageSettings={{ src: "/upinpay-logo.png", height: 40, width: 40, excavate: true }}
+                    />
+                    {/* Animated scan line */}
+                    <div className="absolute left-2 right-2 h-[2px] bg-gradient-to-r from-transparent via-[#4CAF50] to-transparent animate-scan-line opacity-70" />
+                  </div>
 
-          {/* Header with scan animation */}
-          <div className="text-center mb-4">
-            <motion.div
-              initial={{ y: -10 }}
-              animate={{ y: 0 }}
-              transition={{ delay: 0.3, type: "spring" }}
-              className="inline-flex items-center gap-2 mb-2"
-            >
-              <div className="w-8 h-8 rounded-full bg-[#FFD93D] border-2 border-[#111] flex items-center justify-center animate-bounce-point">
-                <QrCode className="w-4 h-4 text-[#111]" />
-              </div>
-              <h3 className="font-baloo text-lg font-bold text-[#111]">Scan QRIS untuk Bayar</h3>
-            </motion.div>
-            <p className="font-poppins text-xs text-gray-500">Buka e-wallet kamu, scan QR di bawah ini</p>
-          </div>
+                  {/* Speech bubbles */}
+                  <div className="animate-speech-bounce absolute -top-6 left-0 neo-card-sm bg-[#FFD93D] px-2 py-0.5 z-10">
+                    <span className="font-baloo text-[9px] font-bold text-[#111]">Scan Yuk!</span>
+                  </div>
+                  <div className="animate-speech-bounce absolute -top-6 right-0 neo-card-sm bg-[#4CAF50] px-2 py-0.5 z-10" style={{ animationDelay: "0.5s" }}>
+                    <span className="font-baloo text-[9px] font-bold text-white">Bayar Sini!</span>
+                  </div>
+                </div>
 
-          {/* QR Code with scan line animation */}
-          <div className="relative mx-auto w-fit mb-4">
-            <div ref={qrCanvasRef}
-              className="p-4 rounded-2xl border-[3px] border-[#111] bg-[#FFF6E9]/50 shadow-[3px_3px_0px_#111] relative overflow-hidden animate-scan-pulse">
-              <QRCodeCanvas value={paymentData.qr_string} size={240} level="H" bgColor="#FFF6E9" fgColor="#111111" includeMargin={false} />
-              {/* Animated scan line */}
-              <div className="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-[#4CAF50] to-transparent animate-scan-line opacity-60" />
-            </div>
+                {/* Amount Display */}
+                <div className="text-center mb-4">
+                  <p className="font-poppins text-xs text-gray-500 mb-1">Total Bayar</p>
+                  <p className="font-baloo text-3xl font-bold text-[#4CAF50]">{formatCurrency(paymentData.totalAmount)}</p>
+                </div>
 
-            {/* Upin scan character on mobile (smaller, inside) */}
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.7, type: "spring" }}
-              className="sm:hidden absolute -bottom-4 -right-4 z-10"
-            >
-              <img
-                src="/upin-scan.png"
-                alt="Scan Yuk!"
-                className="w-16 h-16 object-contain drop-shadow-md"
-                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
-              />
-            </motion.div>
-          </div>
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <span className="font-poppins text-xs text-gray-500">Invoice:</span>
+                  <span className="font-mono text-xs font-semibold text-[#111]">{paymentData.transactionId}</span>
+                  <CopyButton text={paymentData.transactionId} />
+                </div>
 
-          {/* Mobile speech bubble */}
-          <div className="sm:hidden text-center mb-3">
-            <div className="inline-block animate-speech-bounce neo-card-sm bg-[#FFD93D] px-3 py-1.5">
-              <span className="font-baloo text-sm font-bold text-[#111]">📱 Scan Yuk! Bayar Sini!</span>
-            </div>
-          </div>
+                {/* Cara Bayar */}
+                <div className="bg-[#FFF6E9] rounded-xl p-3 mb-4 space-y-2">
+                  <div className="flex items-center gap-2 mb-1">
+                    <img src="/upin-scan.png" alt="" className="w-5 h-5 object-contain"
+                      onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
+                    />
+                    <p className="font-baloo text-xs font-bold text-[#111]">Cara Bayar:</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[8px] font-bold shrink-0">1</span>
+                    <span className="font-poppins text-[10px] text-[#111]/80">Buka e-wallet (DANA/OVO/GoPay/ShopeePay)</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[8px] font-bold shrink-0">2</span>
+                    <span className="font-poppins text-[10px] text-[#111]/80">Pilih Scan QR → Scan QR code di atas</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[8px] font-bold shrink-0">3</span>
+                    <span className="font-poppins text-[10px] text-[#111]/80">Pastikan nominal: <strong>{formatCurrency(paymentData.totalAmount)}</strong></span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-[#4CAF50] border border-[#111] flex items-center justify-center text-[8px] font-bold text-white shrink-0">4</span>
+                    <span className="font-poppins text-[10px] text-[#111]/80">Konfirmasi & bayar — status update otomatis!</span>
+                  </div>
+                </div>
 
-          <div className="text-center mb-4">
-            <p className="font-poppins text-xs text-gray-500 mb-1">Total Bayar</p>
-            <p className="font-baloo text-2xl font-bold text-[#4CAF50]">{formatCurrency(paymentData.totalAmount)}</p>
-          </div>
+                <div className="space-y-2.5">
+                  <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleDownloadQR}
+                    className="w-full neo-btn bg-gradient-to-r from-[#FFD93D] to-amber-400 text-[#111] py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2">
+                    <Download className="w-4 h-4" /> DOWNLOAD QRIS
+                  </motion.button>
+                  <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleCheckStatus} disabled={isChecking}
+                    className="w-full neo-btn bg-gradient-to-r from-[#3B82F6] to-blue-600 text-white py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60">
+                    {isChecking ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} CHECK STATUS
+                  </motion.button>
+                </div>
 
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <span className="font-poppins text-xs text-gray-500">ID:</span>
-            <span className="font-mono text-xs font-semibold text-[#111]">{paymentData.transactionId}</span>
-            <CopyButton text={paymentData.transactionId} />
-          </div>
+                {isPolling && (
+                  <div className="mt-3 flex items-center justify-center gap-2 text-xs text-gray-400">
+                    <Loader2 className="w-3 h-3 animate-spin text-[#4CAF50]" />
+                    <span>Auto-checking setiap 3 detik...</span>
+                  </div>
+                )}
+              </motion.div>
 
-          {/* Cara Bayar Steps — with character */}
-          <div className="bg-[#FFF6E9] rounded-xl p-3 mb-4 space-y-2 relative">
-            <div className="flex items-center gap-2 mb-1">
-              <img src="/upin-scan.png" alt="" className="w-6 h-6 object-contain"
-                onError={(e) => { const t = e.target as HTMLImageElement; t.style.display="none"; }}
-              />
-              <p className="font-baloo text-xs font-bold text-[#111]">Cara Bayar:</p>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="w-4 h-4 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[8px] font-bold shrink-0">1</span>
-              <span className="font-poppins text-[10px] text-[#111]/80">Buka e-wallet (DANA/OVO/GoPay/ShopeePay)</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="w-4 h-4 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[8px] font-bold shrink-0">2</span>
-              <span className="font-poppins text-[10px] text-[#111]/80">Pilih Scan QR → Scan QR code di atas</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="w-4 h-4 rounded-full bg-[#FFD93D] border border-[#111] flex items-center justify-center text-[8px] font-bold shrink-0">3</span>
-              <span className="font-poppins text-[10px] text-[#111]/80">Pastikan nominal: <strong>{formatCurrency(paymentData.totalAmount)}</strong></span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="w-4 h-4 rounded-full bg-[#4CAF50] border border-[#111] flex items-center justify-center text-[8px] font-bold text-white shrink-0">4</span>
-              <span className="font-poppins text-[10px] text-[#111]/80">Konfirmasi & bayar — status update otomatis!</span>
+              {!isQrisOpen && (
+                <div className="text-center py-8">
+                  <Loader2 className="w-8 h-8 animate-spin text-[#4CAF50] mx-auto mb-2" />
+                  <p className="font-poppins text-sm text-gray-500">Menyiapkan QRIS...</p>
+                </div>
+              )}
             </div>
           </div>
-
-          <div className="space-y-2.5">
-            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleDownloadQR}
-              className="w-full neo-btn bg-gradient-to-r from-[#FFD93D] to-amber-400 text-[#111] py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2">
-              <Download className="w-4 h-4" /> DOWNLOAD QRIS
-            </motion.button>
-            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleCheckStatus} disabled={isChecking}
-              className="w-full neo-btn bg-gradient-to-r from-[#3B82F6] to-blue-600 text-white py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60">
-              {isChecking ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} CHECK STATUS
-            </motion.button>
-          </div>
-
-          {isPolling && (
-            <div className="mt-3 flex items-center justify-center gap-2 text-xs text-gray-400">
-              <Loader2 className="w-3 h-3 animate-spin text-[#4CAF50]" />
-              <span>Auto-checking setiap 3 detik...</span>
-            </div>
-          )}
         </motion.div>
       )}
     </motion.section>
@@ -922,7 +827,6 @@ function SuccessPage() {
       osc.start(ac.currentTime); osc.stop(ac.currentTime + 0.6);
     } catch {}
   }, []);
-
   useEffect(() => { const t = setTimeout(() => setShowConfetti(false), 5000); return () => clearTimeout(t); }, []);
 
   return (
@@ -946,7 +850,6 @@ function SuccessPage() {
           <motion.p initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8 }}
             className="font-poppins text-sm text-gray-500 text-center mt-1">Transaksi kamu telah berhasil diproses</motion.p>
         </motion.div>
-
         {paymentData && (
           <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.9 }}
             className="neo-card bg-white p-5 space-y-3 mb-6">
@@ -957,53 +860,42 @@ function SuccessPage() {
                 <span className="font-poppins text-sm font-semibold text-[#111]">{customerInfo.name}</span>
               </div>
               <div className="flex items-center justify-between py-1.5">
-                <span className="font-poppins text-xs text-gray-500">No. WhatsApp</span>
+                <span className="font-poppins text-xs text-gray-500">WhatsApp</span>
                 <span className="font-poppins text-sm font-semibold text-[#111]">{customerInfo.phone}</span>
               </div>
               <div className="flex items-center justify-between py-1.5">
                 <span className="font-poppins text-xs text-gray-500">Nominal</span>
-                <span className="font-poppins text-sm font-bold text-[#111]">{formatCurrency(paymentData.totalAmount)}</span>
+                <span className="font-baloo text-lg font-bold text-[#4CAF50]">{formatCurrency(paymentData.totalAmount)}</span>
               </div>
               <div className="flex items-center justify-between py-1.5">
-                <span className="font-poppins text-xs text-gray-500">Transaction ID</span>
+                <span className="font-poppins text-xs text-gray-500">Invoice</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-semibold text-[#111]">{paymentData.transactionId.slice(0, 16)}...</span>
+                  <span className="font-mono text-xs font-semibold text-[#111] max-w-[140px] truncate">{paymentData.transactionId}</span>
                   <CopyButton text={paymentData.transactionId} />
                 </div>
               </div>
               <div className="flex items-center justify-between py-1.5">
                 <span className="font-poppins text-xs text-gray-500">Metode</span>
-                <span className="font-poppins text-sm font-semibold text-[#111]">QRIS</span>
-              </div>
-              <div className="flex items-center justify-between py-1.5">
-                <span className="font-poppins text-xs text-gray-500">Waktu</span>
-                <span className="font-poppins text-xs font-semibold text-[#111]">{new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</span>
+                <span className="font-poppins text-sm font-semibold text-[#111]">QRIS V1</span>
               </div>
               <div className="flex items-center justify-between py-1.5">
                 <span className="font-poppins text-xs text-gray-500">Status</span>
-                <StatusBadge status="success" />
+                <StatusBadge status="paid" />
               </div>
             </div>
           </motion.div>
         )}
-
-        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.1 }} className="space-y-3">
+        <div className="space-y-3">
+          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => useUpinPayStore.getState().reset()}
+            className="w-full neo-btn bg-gradient-to-r from-[#4CAF50] to-emerald-500 text-white py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2">
+            <QrCode className="w-5 h-5" /> Bayar Lagi
+          </motion.button>
           <motion.a href="https://wa.me/6283856801224" target="_blank" rel="noopener noreferrer"
             whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
             className="w-full neo-btn bg-gradient-to-r from-green-500 to-green-600 text-white py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2 no-underline">
-            <MessageCircle className="w-5 h-5" /> CHAT ADMIN
+            <MessageCircle className="w-5 h-5" /> Chat Admin WA
           </motion.a>
-          <motion.a href="https://whatsapp.com/channel/0029Vb8BOPf4o7qDPYmbkc1p" target="_blank" rel="noopener noreferrer"
-            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            className="w-full neo-btn bg-gradient-to-r from-[#3B82F6] to-blue-600 text-white py-3.5 font-baloo text-base font-bold flex items-center justify-center gap-2 no-underline">
-            <Users className="w-5 h-5" /> GABUNG SALURAN
-          </motion.a>
-          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            onClick={() => useUpinPayStore.getState().reset()}
-            className="w-full neo-btn bg-[#FFF6E9] text-[#111] py-3 font-baloo text-sm font-bold flex items-center justify-center gap-2">
-            <ArrowLeft className="w-4 h-4" /> Buat Transaksi Baru
-          </motion.button>
-        </motion.div>
+        </div>
       </motion.section>
     </>
   );
@@ -1028,7 +920,7 @@ function ExpiredPage() {
       {paymentData && (
         <div className="neo-card bg-white p-5 space-y-3 mb-6">
           <div className="flex items-center justify-between py-1.5">
-            <span className="font-poppins text-xs text-gray-500">Transaction ID</span>
+            <span className="font-poppins text-xs text-gray-500">Invoice</span>
             <span className="font-mono text-xs font-semibold text-[#111]">{paymentData.transactionId}</span>
           </div>
           <div className="flex items-center justify-between py-1.5">
@@ -1070,7 +962,7 @@ function Footer() {
           </div>
           <span className="font-baloo text-sm font-bold">UpinPay</span>
         </div>
-        <p className="font-poppins text-[10px] text-white/50">© 2025 UpinPay. Payment Gateway Terpercaya.</p>
+        <p className="font-poppins text-[10px] text-white/50">© 2025 UpinPay. QRIS Payment Gateway Terpercaya.</p>
         <p className="font-poppins text-[10px] text-white/30 mt-1">Powered by Cashify • Aman & Terpercaya</p>
       </div>
     </footer>
@@ -1103,13 +995,18 @@ export default function UpinPayPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FFF6E9]">
       <Header />
-      {view === "form" && <Hero />}
+      {(view === "form" || view === "check") && <Hero />}
       <ErrorBanner />
       <main className="flex-1">
         <AnimatePresence mode="wait">
           {view === "form" && (
             <motion.div key="form" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.3 }}>
               <PaymentForm />
+            </motion.div>
+          )}
+          {view === "check" && (
+            <motion.div key="check" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.3 }}>
+              <CheckTransactionPage />
             </motion.div>
           )}
           {view === "payment" && (
